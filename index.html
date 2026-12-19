@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>大观园小游记 · 红楼梦儿童绘本</title>
+<style>
+:root{
+  --zhu:#c8422f; --zhu-d:#9b2f1f; --zhu-l:#f7e2db;
+  --qing:#4f8a72; --qing-d:#356352; --qing-l:#e3efe8;
+  --mi:#fbf7ee; --mi2:#f2ead9; --ink:#3b332a; --ink2:#7a6d5e;
+  --gold:#d9a441; --shadow:0 12px 30px rgba(96,64,40,.13);
+  --r:26px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(1100px 700px at 15% -10%, #fffdf7, transparent 60%),
+    radial-gradient(900px 600px at 90% 110%, #f6ecda, transparent 62%),
+    var(--mi);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  overflow:hidden;
+}
+#app{position:relative;height:100dvh;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px 8px}
+.topbar .tb-title{font-weight:800;font-size:17px;letter-spacing:1px;color:var(--zhu-d)}
+.topbar .tb-sub{font-size:12px;color:var(--ink2);margin-left:2px}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:6px;background:#fff8e8;border:2px solid #f0dcae;
+  color:#a9762a;font-weight:800;font-size:15px;padding:7px 14px;border-radius:999px}
+.pill .ic{font-size:15px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:2px solid #e8dcc6;background:#fffdf8;
+  color:var(--ink2);font-size:19px;display:grid;place-items:center;cursor:pointer}
+.iconbtn:active{transform:scale(.94)}
+
+/* 视图 */
+.view{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 18px 22px}
+.view.on{display:flex;flex-direction:column}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* 首页 */
+.hero{display:flex;gap:22px;align-items:center;padding:8px 0 18px;flex-wrap:wrap}
+.hero .cover{width:min(46vw,420px);aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--shadow);border:6px solid #fffdf7;background:#fff}
+.hero .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .intro{flex:1;min-width:260px}
+.hero h1{margin:0 0 6px;font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(30px,4.4vw,46px);
+  color:var(--zhu-d);letter-spacing:3px;line-height:1.2}
+.hero .tagline{margin:0 0 14px;color:var(--ink2);font-size:15px;line-height:1.8}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chipmeta{background:#fff;border:2px solid #efe4d0;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink2)}
+
+.btn{border:none;border-radius:999px;font-family:inherit;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn-main{background:linear-gradient(180deg,#d9503a,#bf3a26);color:#fff;font-size:19px;
+  padding:16px 34px;box-shadow:0 10px 22px rgba(191,58,38,.32)}
+.btn-ghost{background:#fffdf8;color:var(--zhu-d);border:2px solid #eccfbe;font-size:16px;padding:13px 24px}
+.btn-qing{background:linear-gradient(180deg,#5c9a80,#417a64);color:#fff;font-size:17px;padding:14px 26px;
+  box-shadow:0 8px 18px rgba(65,122,100,.28)}
+
+.sec-title{display:flex;align-items:center;gap:10px;margin:10px 0 14px;font-size:16px;font-weight:800;color:var(--ink)}
+.sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e6d9c2,transparent)}
+
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px;padding-bottom:8px}
+.cha{position:relative;background:#fffdf8;border:2px solid #f0e5d2;border-radius:22px;overflow:hidden;
+  cursor:pointer;box-shadow:0 6px 16px rgba(120,90,60,.08);transition:transform .15s}
+.cha:active{transform:translateY(2px) scale(.99)}
+.cha .thumb{aspect-ratio:4/3;overflow:hidden;background:#eee}
+.cha .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cha .body{padding:12px 14px 14px}
+.cha .no{font-size:12px;color:var(--zhu);font-weight:800;letter-spacing:1px}
+.cha .nm{font-size:16px;font-weight:800;margin-top:3px;font-family:"STKaiti","KaiTi",serif;letter-spacing:1px}
+.cha .st{margin-top:6px;font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:5px}
+.cha.locked{cursor:default}
+.cha.locked .thumb img{filter:grayscale(1) blur(1px);opacity:.5}
+.cha.locked .body{opacity:.55}
+.cha .lock{position:absolute;inset:0;display:none;place-items:center;background:rgba(60,45,30,.12)}
+.cha.locked .lock{display:grid}
+.cha .lock span{background:#fffdf8;border:2px solid #eadcc4;border-radius:999px;padding:8px 16px;
+  font-size:14px;font-weight:800;color:var(--ink2)}
+.cha.done::after{content:"✓";position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;
+  background:var(--qing);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:800;
+  box-shadow:0 4px 10px rgba(53,99,82,.35)}
+.volead{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:14px;
+  font-weight:800;color:var(--zhu-d);letter-spacing:.5px}
+.volead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e6d9c2,transparent)}
+.volead:first-child{margin-top:0}
+
+/* 阅读器 */
+.reader{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px}
+.stage{flex:1;min-height:180px;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;height:100%;max-height:100%;aspect-ratio:4/3;max-width:100%;border-radius:var(--r);
+  overflow:hidden;background:#fffdf7;box-shadow:var(--shadow);border:5px solid #fffdf7}
+.frame img{width:100%;height:100%;object-fit:contain;display:block;background:#fffdf7;
+  animation:pagein .45s ease both}
+@media (max-aspect-ratio:4/3){
+  .frame{height:auto;width:100%}
+}
+@keyframes pagein{from{opacity:.2;transform:scale(.985)}to{opacity:1;transform:none}}
+.stage .pgnum{position:absolute;left:14px;top:12px;background:rgba(255,253,247,.9);border:1px solid #eee0c9;
+  color:var(--ink2);font-size:12px;padding:4px 10px;border-radius:999px}
+.speaker{position:absolute;right:12px;bottom:12px;width:52px;height:52px;border-radius:50%;border:none;
+  background:linear-gradient(180deg,#e06049,#c8422f);color:#fff;font-size:22px;cursor:pointer;
+  box-shadow:0 8px 18px rgba(200,66,47,.35);display:grid;place-items:center}
+.speaker.playing{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,66,47,.45)}80%{box-shadow:0 0 0 16px rgba(200,66,47,0)}100%{box-shadow:0 0 0 0 rgba(200,66,47,0)}}
+
+.caption{background:#fffdf8;border:2px solid #f1e6d3;border-radius:22px;padding:16px 18px 12px}
+.caption .ttl{font-size:13px;color:var(--zhu);font-weight:800;letter-spacing:1px;margin-bottom:6px}
+.caption .txt{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(17px,2.1vw,22px);
+  line-height:1.95;letter-spacing:.5px;color:#43392d;min-height:2em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips .cchip{flex:0 0 auto;background:var(--qing-l);border:2px solid #cfe3d8;color:var(--qing-d);
+  border-radius:999px;padding:8px 15px;font-size:14px;font-weight:700;cursor:pointer;display:flex;gap:6px;align-items:center}
+.chips .cchip:active{transform:scale(.96)}
+
+.navrow{display:flex;align-items:center;gap:10px}
+.navrow .btn{flex:0 0 auto}
+.dots{flex:1;display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:#e2d5bd;display:block;transition:all .25s}
+.dots i.on{background:var(--zhu);width:24px;border-radius:99px}
+
+/* 答题 */
+.quizwrap{max-width:760px;width:100%;margin:auto;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2)}
+.qhead .bar{flex:1;height:10px;border-radius:99px;background:#efe4d0;overflow:hidden}
+.qhead .bar i{display:block;height:100%;background:linear-gradient(90deg,#f0c14b,#d9a441);transition:width .3s}
+.qcard{background:#fffdf8;border:2px solid #f1e6d3;border-radius:24px;padding:22px 22px 18px;box-shadow:var(--shadow)}
+.qtag{display:inline-block;font-size:12px;font-weight:800;color:#8a6a2e;background:#fdf1d4;
+  border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.qtext{font-size:clamp(19px,2.5vw,25px);font-weight:800;line-height:1.6;margin-bottom:18px;
+  font-family:"STKaiti","KaiTi",serif;letter-spacing:.5px}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid #eee1cb;
+  border-radius:18px;padding:15px 18px;font-size:17px;font-family:inherit;color:var(--ink);cursor:pointer;
+  font-weight:600;transition:all .15s}
+.opt .k{width:30px;height:30px;flex:0 0 auto;border-radius:50%;background:#f6efe2;color:#8b7a63;
+  display:grid;place-items:center;font-size:14px;font-weight:800}
+.opt:active{transform:scale(.99)}
+.opt.right{border-color:#7fb79c;background:#eef8f2}
+.opt.right .k{background:#5c9a80;color:#fff}
+.opt.wrong{border-color:#e8a79a;background:#fdf0ed}
+.opt.wrong .k{background:#d9755f;color:#fff}
+.opt.dim{opacity:.45}
+.fb{margin-top:14px;border-radius:16px;padding:13px 16px;font-size:15px;line-height:1.7;display:none}
+.fb.on{display:block}
+.fb.ok{background:#eef8f2;color:#2f6b52;border:2px solid #cfe8db}
+.fb.no{background:#fdf1ee;color:#a0503f;border:2px solid #f3d6ce}
+
+/* 游戏 */
+.gamewrap{max-width:900px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.ghead{background:#fffdf8;border:2px solid #f1e6d3;border-radius:20px;padding:13px 18px;display:flex;align-items:center;gap:12px}
+.ghead .t{font-weight:800;font-size:16px;color:var(--zhu-d)}
+.ghead .d{font-size:13px;color:var(--ink2);flex:1}
+.gstage{position:relative;flex:1;min-height:240px;border-radius:24px;background:#fffdf8;border:2px solid #f1e6d3;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;padding:14px}
+.gtip{position:absolute;right:16px;top:14px;background:rgba(255,253,247,.94);border:2px solid #f0e0c6;
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:#a9762a}
+
+/* 图鉴 */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;max-width:920px}
+.gcard{background:#fffdf8;border:2px solid #f0e5d2;border-radius:20px;padding:14px 10px;text-align:center;cursor:pointer}
+.gcard .av{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;
+  font-family:"STKaiti","KaiTi",serif;font-size:28px;color:#fff;font-weight:800;box-shadow:0 6px 14px rgba(120,90,60,.18)}
+.gcard .nm{font-weight:800;font-size:14px}
+.gcard .nd{font-size:11px;color:var(--ink2);margin-top:3px}
+.gcard.locked .av{background:#e8ddc9 !important;color:#fff}
+.gcard.locked .nm{color:#b9ab94}
+
+/* 弹层 */
+.modal{position:fixed;inset:0;background:rgba(58,44,32,.45);display:none;align-items:center;justify-content:center;
+  padding:22px;z-index:50;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.mbox{background:var(--mi);border-radius:26px;max-width:520px;width:100%;max-height:82vh;overflow:auto;
+  padding:22px;box-shadow:0 24px 60px rgba(50,35,20,.35);animation:pop .22s ease both}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.mbox h3{margin:0 0 10px;font-family:"STKaiti","KaiTi",serif;font-size:24px;color:var(--zhu-d);letter-spacing:1px}
+.mbox p{margin:0 0 10px;line-height:1.85;font-size:15px;color:#4a4034}
+.mbox .close{align-self:flex-end}
+
+/* 奖励弹窗 */
+.reward{text-align:center}
+.reward .big{font-size:54px;line-height:1}
+.reward .tt{font-family:"STKaiti","KaiTi",serif;font-size:26px;color:var(--zhu-d);margin:8px 0 4px}
+.reward .st{font-size:15px;color:var(--ink2);line-height:1.8}
+.reward .starnum{font-size:20px;font-weight:800;color:#c99127}
+
+/* 星星飞升 */
+.floatstar{position:fixed;font-size:26px;pointer-events:none;z-index:80;animation:fly .9s ease-out forwards}
+@keyframes fly{0%{transform:translateY(0) scale(.7);opacity:0}20%{opacity:1}100%{transform:translateY(-90px) scale(1.25);opacity:0}}
+
+/* 小提示 */
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:rgba(59,51,42,.92);color:#fff;
+  padding:11px 20px;border-radius:999px;font-size:14px;z-index:90;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+
+@media (max-width:720px){
+  .hero{flex-direction:column;align-items:stretch}
+  .hero .cover{width:100%}
+  .topbar{padding:10px 12px 6px}
+  .view{padding:2px 12px 18px}
+  .caption{padding:13px 14px 10px}
+}
+@media (max-height:620px){
+  .caption .txt{font-size:16px;line-height:1.7}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <button class="iconbtn" id="btnBack" title="返回">←</button>
+    <div>
+      <div class="tb-title" id="tbTitle">大观园小游记</div>
+      <div class="tb-sub" id="tbSub">红楼梦 · 儿童绘本</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="ic">★</span><span id="starNum">0</span></div>
+    <button class="iconbtn" id="btnBook" title="人物图鉴">册</button>
+  </header>
+
+  <section class="view on" id="view-home">
+    <div class="hero">
+      <div class="cover"><img src="assets/01-封面.webp" alt="大观园封面"></div>
+      <div class="intro">
+        <h1>大观园小游记</h1>
+        <p class="tagline">跟着宝玉和黛玉，去大观园里走一走：点一点会说话，翻一页有故事，猜一猜得星星。</p>
+        <div class="meta">
+          <span class="chipmeta">24 集故事</span>
+          <span class="chipmeta">点读 · 答题 · 小游戏</span>
+          <span class="chipmeta">4–8 岁</span>
+        </div>
+        <button class="btn btn-main" id="btnStart">开始阅读</button>
+      </div>
+    </div>
+    <div class="sec-title">故事书目</div>
+    <div class="chapters" id="chapterGrid"></div>
+  </section>
+
+  <section class="view" id="view-read">
+    <div class="reader">
+      <div class="stage" id="stage">
+        <div class="frame">
+          <img id="pageImg" alt="">
+          <div class="pgnum" id="pgNum">1 / 4</div>
+          <button class="speaker" id="btnSpeak" title="听一听">♪</button>
+        </div>
+      </div>
+      <div class="caption">
+        <div class="ttl" id="sceneTitle">初进贾府</div>
+        <div class="txt" id="sceneText"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="navrow">
+        <button class="btn btn-ghost" id="btnPrev">上一页</button>
+        <div class="dots" id="dots"></div>
+        <button class="btn btn-main" id="btnNext" style="padding:14px 26px;font-size:17px">下一页</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-quiz">
+    <div class="quizwrap">
+      <div class="qhead"><span id="qProg">第 1 题 / 共 3 题</span><span class="bar"><i id="qBar" style="width:0%"></i></span></div>
+      <div class="qcard">
+        <span class="qtag" id="qTag">选一选</span>
+        <div class="qtext" id="qText"></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="fb" id="qFb"></div>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:6px">
+        <button class="btn btn-qing" id="qNextBtn" style="display:none">继续</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-game">
+    <div class="gamewrap">
+      <div class="ghead">
+        <span class="t" id="gTitle">小游戏</span>
+        <span class="d" id="gDesc"></span>
+        <button class="btn btn-ghost" id="gSkip" style="padding:8px 16px;font-size:13px">跳过</button>
+      </div>
+      <div class="gstage" id="gStage"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-book">
+    <div class="sec-title" style="margin-top:12px">人物图鉴 · 认识大观园的小朋友</div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+</div>
+
+<div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================================================================
+   大观园小游记 · 红楼梦儿童交互绘本
+   数据 → 视图 → 阅读器 → 答题 → 小游戏 → 奖励/图鉴
+   ================================================================== */
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+/* ---------------- 人物设定 ---------------- */
+const CHARS = {
+  baoyu:{n:'贾宝玉', g:'宝', c:'#c8422f', d:'小公子，头戴小冠，胸前挂一块温润的玉。爱笑爱闹，最怕好朋友受委屈。'},
+  daiyu:{n:'林黛玉', g:'黛', c:'#5f9c86', d:'小姑娘，两条小辫子配刘海，浅青色的衣裳。最爱花草，心软软的，有时候爱掉眼泪。'},
+  baochai:{n:'薛宝钗', g:'钗', c:'#c99a3e', d:'梳着圆发髻，穿鹅黄衣裳的大姐姐。笑得温暖，最会照顾人。'},
+  xifeng:{n:'王熙凤', g:'凤', c:'#b8452f', d:'穿大红衣裳的管家姐姐，动作夸张，一笑满屋子都热闹，是园子里的“热闹大王”。'},
+  laolao:{n:'刘姥姥', g:'姥', c:'#7c8b93', d:'慈祥的老奶奶，灰布衣，拄一根拐杖，笑呵呵的。最爱美食，也最会讲笑话。'},
+  xiangyun:{n:'史湘云', g:'云', c:'#d4573f', d:'大大咧咧的小姐姐，石榴红裙，笑起来最响，像男孩一样直爽。'},
+  xichun:{n:'贾惜春', g:'春', c:'#8f9aa8', d:'会画画的小姐姐，安安静静，拿着画笔和画本，最爱把大观园画下来。'},
+  tanchun:{n:'贾探春', g:'探', c:'#9d7fa8', d:'精明能干的小姐姐，会写字会办事，诗社就是她张罗起来的。'},
+  qingwen:{n:'晴雯', g:'雯', c:'#d76a72', d:'利落爽快的小丫鬟，一条黑亮的长辫子，水红小袖，最爱撕扇子逗宝玉开心。'},
+  xiangling:{n:'香菱', g:'菱', c:'#d8a26a', d:'跟着学写诗的小姑娘，浅杏色衣裳，怀里总抱着一本书，认真又努力。'},
+  zijuan:{n:'紫鹃', g:'鹃', c:'#8f7fb8', d:'贴心的丫鬟姐姐，淡紫衣裙，说话软软的，最关心林姑娘。'},
+  jiamu:{n:'贾母', g:'母', c:'#8c5a5a', d:'慈祥的老奶奶，银白头发拢在抹额里，穿绛紫比甲，笑呵呵，最爱猜谜。'},
+  pinger:{n:'平儿', g:'平', c:'#7fae9f', d:'温柔能干的姐姐，浅碧色衣裙，帮凤姐打理事情，最会照顾人。'},
+  yuanchun:{n:'贾元春', g:'元', c:'#b8443a', d:'温柔的大姐姐，穿华丽宫装、插凤钗，像从画里走出来的仙女，回家探亲那天满园都亮了。'},
+  miaoyu:{n:'妙玉', g:'妙', c:'#7d8f86', d:'清雅安静的小姐姐，素衣一支素簪，最爱喝茶，摆茶具时又轻又慢。'}
+};
+
+/* ---------------- 二十四集故事 ---------------- */
+const CHAPTERS = [
+{
+  id:1, sticker:'baoyu', game:'meet',
+  title:'初见·宝黛初会', short:'宝黛初会',
+  thumb:'assets/1-1-初进贾府.webp',
+  scenes:[
+    {img:'assets/1-1-初进贾府.webp', title:'初进贾府', tt:'初进贾府',
+     text:'今天，我们认识一位新朋友。林黛玉跟着家人，第一次来到贾府。她站在大宅门前，仰着头：“哇，这是好大好大的家呀！”',
+     chips:[
+       {k:'朱红大门', t:'贾府的大门', d:'大门又高又大，红漆亮亮的，门上钉着一排排金色的门钉。'},
+       {k:'石狮子', t:'门口的石狮子', d:'两只石狮子蹲在门口，像两个不说话的守卫。'},
+       {k:'包袱', t:'小小的包袱', d:'黛玉的包袱里装着她的衣服和几本书，她要在这里住下来了。'}
+     ]},
+    {img:'assets/1-2-一见如故.webp', title:'一见如故', tt:'一见如故',
+     text:'宝玉一见她就乐了：“这个妹妹我曾见过的！”黛玉也笑着说：“我可从来没见过你呀。”两个小朋友你一言我一语，聊得可开心了。',
+     chips:[
+       {k:'小冠', t:'宝玉的小冠', d:'宝玉头上戴着小小的冠，顶上有一颗红绒球，一晃一晃的。'},
+       {k:'玉', t:'胸前的玉', d:'宝玉胸前挂着一块玉，摸上去温温的、亮亮的。'},
+       {k:'打招呼', t:'第一次见面', d:'见到新朋友，可以先笑一笑，再说一句“你好呀”。'}
+     ]},
+    {img:'assets/1-3-摸玉问玉.webp', title:'摸玉问玉', tt:'摸玉问玉',
+     text:'黛玉摸摸宝玉胸前那块亮晶晶的玉：“这是什么呀？”宝玉说：“这是我的宝贝玉！”黛玉轻轻说：“我没有玉。”',
+     chips:[
+       {k:'通灵宝玉', t:'那块玉', d:'这块玉圆圆的，白得像羊脂，中间有一个小孔，穿了一根红绳。'},
+       {k:'小辫子', t:'黛玉的小辫子', d:'两条小辫子垂在肩头，风一吹就轻轻晃。'},
+       {k:'踮起脚', t:'踮起脚', d:'黛玉个子小小的，要看清楚就得踮起脚来。'}
+     ]},
+    {img:'assets/1-4-着急摔玉.webp', title:'着急摔玉', tt:'着急摔玉',
+     text:'宝玉听了一着急：“好朋友之间，怎么能不一样呢！”说着把玉摘下来，“啪”地摔在了地上：“这么好的玉你都没有，我也不要它啦！”大人们都吓了一跳，原来，小朋友一着急，也会闹出大笑话。',
+     chips:[
+       {k:'着急', t:'着急的时候', d:'着急的时候，可以先深呼吸三下，再慢慢说话，这样就不会做出后悔的事啦。'},
+       {k:'“啪”', t:'玉摔在地上', d:'玉“啪”地掉在地上，把大家都吓了一跳。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'林黛玉第一次来到的地方是哪里？', opts:['贾府','学堂','小河边'], a:0,
+     tip:'没错，黛玉第一次来到的就是好大好大的贾府。'},
+    {tag:'选一选', q:'宝玉胸前挂着的宝贝是什么？', opts:['一块玉','一个小铃铛','一面小鼓'], a:0,
+     tip:'那是一块温温的、亮亮的玉，是宝玉的宝贝。'},
+    {tag:'想一想', q:'宝玉为什么把玉摔在地上？', opts:['好朋友没有玉，他想和好朋友一样','他觉得玉不好看','他想换一块新玉'], a:0,
+     tip:'宝玉是心疼黛玉没有玉，一着急才摔的，他其实不是坏孩子。'}
+  ]
+},
+{
+  id:2, sticker:'baochai', game:'jade',
+  title:'宝玉摔玉', short:'宝玉摔玉',
+  thumb:'assets/2-1-玉落地上.webp',
+  scenes:[
+    {img:'assets/2-1-玉落地上.webp', title:'玉落地上', tt:'玉落地上',
+     text:'“啪”的一声，玉摔在了地上，把大人们都吓了一跳。宝玉看着摔在地上的玉，心里又悔又疼。',
+     chips:[
+       {k:'玉', t:'掉在地上的玉', d:'玉躺在地上，还在发着微微的光，一点也没碎。'},
+       {k:'青砖地', t:'青砖地', d:'厅堂的地是用青砖铺的，凉凉的、平平的。'},
+       {k:'惊呼', t:'大家都吓了一跳', d:'“哎呀！”旁边的人一起叫了起来，声音把屋梁都震得嗡嗡响。'}
+     ]},
+    {img:'assets/2-2-宝钗来劝.webp', title:'宝钗来劝', tt:'宝钗来劝',
+     text:'薛宝钗赶紧跑过来：“宝玉，你怎么把这么好的玉摔了呀？”宝玉低着头，小声说：“我……我不是故意的。”',
+     chips:[
+       {k:'鹅黄衣裙', t:'宝钗的衣裳', d:'鹅黄色像刚孵出的小鸭子，看着就很暖和。'},
+       {k:'圆发髻', t:'圆发髻', d:'宝钗把头发梳成一个圆圆的髻，看起来像温柔的大姐姐。'},
+       {k:'低着头', t:'做错事的时候', d:'做错事了，先说一句“对不起，我不是故意的”，心里会轻松很多。'}
+     ]},
+    {img:'assets/2-3-黛玉开导.webp', title:'黛玉开导', tt:'黛玉开导',
+     text:'黛玉轻轻拉住他的袖子：“是你太想让我也有玉，才摔的玉，对不对？”宝玉点点头，心里暖暖的。',
+     chips:[
+       {k:'拉袖子', t:'拉住袖子', d:'黛玉没有责怪，只是轻轻拉住他的袖子——被理解的时候，心里会暖一下。'},
+       {k:'点点头', t:'点点头', d:'宝玉点点头，意思是“你说得对”。'}
+     ]},
+    {img:'assets/2-4-捡起明白.webp', title:'捡起明白', tt:'捡起明白',
+     text:'宝玉蹲下来捡起玉，发现玉还是那么亮亮的。他摸摸黛玉的头，笑了。原来，好朋友之间，不用什么东西都一样，只要心里喜欢对方，就够了。',
+     chips:[
+       {k:'捡起', t:'捡起来', d:'东西掉了，自己弯腰捡起来，是一件有担当的小事。'},
+       {k:'拍手', t:'黛玉拍手', d:'黛玉开心地拍手，笑得眼睛都弯了。'},
+       {k:'好朋友', t:'好朋友', d:'好朋友不用有一模一样的东西，喜欢对方就够了。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'玉摔在地上后，谁先跑过来劝宝玉？', opts:['薛宝钗','林黛玉','史湘云'], a:0,
+     tip:'宝钗像个大姐姐，第一个跑过来关心他。'},
+    {tag:'选一选', q:'黛玉对宝玉说了什么？', opts:['“你是太想让我也有玉，才摔的对不对？”','“玉摔坏了就再买一块。”','“我们不要做好朋友了。”'], a:0,
+     tip:'黛玉没有怪他，而是猜到了他的心意。'},
+    {tag:'判一判', q:'好朋友之间，一定要有一模一样的东西。', opts:['对','不对'], a:1,
+     tip:'不用哦。好朋友之间，心里喜欢对方就够了。'}
+  ]
+},
+{
+  id:3, sticker:'laolao', game:'find',
+  title:'刘姥姥进大观园', short:'刘姥姥进园',
+  thumb:'assets/3-1-进园看新鲜.webp',
+  scenes:[
+    {img:'assets/3-1-进园看新鲜.webp', title:'进园看新鲜', tt:'进园看新鲜',
+     text:'刘姥姥拄着拐杖，第一次走进大观园。她睁大眼睛：“哇，这个园子可真大呀！”',
+     chips:[
+       {k:'月洞门', t:'月洞门', d:'圆圆的院门像一轮月亮，走进去就是另一个世界。'},
+       {k:'拐杖', t:'木拐杖', d:'刘姥姥的拐杖被手磨得光光的，走远路全靠它。'},
+       {k:'太湖石', t:'太湖石', d:'石头身上有好多小洞洞，是被水冲出来的，叫作“太湖石”。'}
+     ]},
+    {img:'assets/3-2-看鹅拍手.webp', title:'看鹅拍手', tt:'看鹅拍手',
+     text:'她看到池塘里的大白鹅，拍手直笑：“这鹅可真白呀！”',
+     chips:[
+       {k:'大白鹅', t:'大白鹅', d:'大白鹅伸着长长的脖子，“嘎嘎”地叫，红嘴巴特别神气。'},
+       {k:'柳树', t:'垂柳', d:'柳枝一条条垂到水面上，风一吹就画出一圈一圈的水纹。'},
+       {k:'荷叶', t:'荷叶', d:'圆圆的荷叶浮在水上，像一把把绿色的小伞。'}
+     ]},
+    {img:'assets/3-3-吃点心眼睛亮.webp', title:'吃点心眼睛亮', tt:'点心真好吃',
+     text:'她尝到甜甜的点心，眼睛都亮了，一口一个：“好吃，好吃！”',
+     chips:[
+       {k:'点心', t:'小点心', d:'圆圆的小点心，外皮软软的，里面包着甜甜的馅。'},
+       {k:'青花茶壶', t:'青花茶壶', d:'白底蓝花的茶壶，倒出来的茶热热的、香香的。'},
+       {k:'夹菜', t:'探春夹点心', d:'探春怕姥姥够不着，笑着给她夹了一块。'}
+     ]},
+    {img:'assets/3-4-讲牛笑话.webp', title:'讲牛笑话', tt:'讲牛笑话',
+     text:'王熙凤逗她：“姥姥，您给我们讲个笑话吧！”刘姥姥一本正经地说：“我们乡下有一头牛……”满屋子的人笑得东倒西歪。',
+     chips:[
+       {k:'一本正经', t:'一本正经', d:'刘姥姥板着脸讲笑话，越认真越好笑。'},
+       {k:'笑弯腰', t:'笑得东倒西歪', d:'凤姐笑得捂着肚子，宝玉笑得直不起腰。'}
+     ]},
+    {img:'assets/3-5-临别拉手.webp', title:'临别拉手', tt:'临别拉手',
+     text:'临走时，刘姥姥拉着宝玉、黛玉的手：“孩子们，常来乡下看姥姥呀！”大家都舍不得这位慈祥的老奶奶走。',
+     chips:[
+       {k:'夕阳', t:'夕阳', d:'太阳落到屋檐后面，把云染成了橘红色，一天就要结束啦。'},
+       {k:'一步三回头', t:'一步三回头', d:'舍不得分开的时候，走两步就想回头再看一眼。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'刘姥姥在池塘边看到了什么，拍手直笑？', opts:['大白鹅','小金鱼','花蝴蝶'], a:0,
+     tip:'就是那几只伸着长脖子、“嘎嘎”叫的大白鹅。'},
+    {tag:'选一选', q:'谁笑着给刘姥姥夹点心？', opts:['贾探春','贾宝玉','薛宝钗'], a:0,
+     tip:'能干又体贴的探春，最会照顾客人。'},
+    {tag:'选一选', q:'刘姥姥讲的笑话里，乡下有一头什么？', opts:['牛','马','羊'], a:0,
+     tip:'“我们乡下有一头牛……”后面的话把全屋人都笑倒啦。'}
+  ]
+},
+{
+  id:4, sticker:'xiangyun', game:'color',
+  title:'湘云醉卧芍药裀', short:'湘云醉卧',
+  thumb:'assets/4-3-醉倒花丛.webp',
+  scenes:[
+    {img:'assets/4-1-春日赏花.webp', title:'春日赏花', tt:'春日赏花',
+     text:'春天的大观园，开满了粉红的芍药花。史湘云和大家一起赏花，开心得又唱又跳。',
+     chips:[
+       {k:'芍药花', t:'芍药花', d:'芍药花开得又大又软，一层一层的花瓣，像小姑娘的裙摆。'},
+       {k:'石榴红裙', t:'石榴红裙', d:'湘云的裙子红得像熟透的石榴，跑起来像一团火。'}
+     ]},
+    {img:'assets/4-2-喝果酒.webp', title:'喝果酒脸红', tt:'喝果酒脸红',
+     text:'史湘云喝了一点甜甜的果子酒，脸红红的，醉醺醺的，还笑个不停。',
+     chips:[
+       {k:'果子酒', t:'果子酒', d:'用果子酿的甜酒，小孩子可不能喝，只能闻一闻香味。'},
+       {k:'小酒杯', t:'小白瓷杯', d:'小小的一只白瓷杯，里面只装了很少一点点。'},
+       {k:'脸红红', t:'脸红红的', d:'她的脸蛋红得像个苹果，眼睛笑成两道弯线。'}
+     ]},
+    {img:'assets/4-3-醉倒花丛.webp', title:'醉倒花丛', tt:'醉倒花丛',
+     text:'她跑着跑着，一头倒进了花丛里，枕着落下的花瓣睡着了，嘴角还带着笑，手里还抱着酒杯。',
+     chips:[
+       {k:'花瓣枕头', t:'花瓣枕头', d:'落下来的花瓣铺了厚厚一层，软得像小枕头。'},
+       {k:'睡着了', t:'睡着了', d:'她睡得香香的，连蜜蜂飞过都没醒。'}
+     ]},
+    {img:'assets/4-4-盖花瓣.webp', title:'盖花瓣', tt:'盖花瓣',
+     text:'大家跑过来，又好笑又心疼。黛玉轻轻说：“湘云姐姐又睡着了。”大家都不舍得叫醒她，还给她盖上一片大花瓣。原来，春天和花香最会哄人睡觉了。',
+     chips:[
+       {k:'盖花瓣', t:'盖花瓣', d:'轻轻地盖上一片花瓣，就像给她盖了一床小被子。'},
+       {k:'不忍心', t:'不忍心', d:'看到她睡得那么香，大家都放轻了脚步。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'史湘云醉倒在哪一种花丛里？', opts:['芍药花','荷花','梅花'], a:0,
+     tip:'满园的粉红芍药花，把她的裙子都盖住了。'},
+    {tag:'选一选', q:'湘云喝的是什么？', opts:['甜甜的果子酒','苦苦的药','白开水'], a:0,
+     tip:'是甜甜的果子酒，所以她的脸红红的。'},
+    {tag:'想一想', q:'大家为什么不叫醒湘云？', opts:['她睡得正香，大家不忍心','大家生气了不理她','天太黑看不清楚'], a:0,
+     tip:'因为大家都疼她，还给她盖了一片大花瓣。'}
+  ]
+},
+{
+  id:5, sticker:'xifeng', game:'riddle',
+  title:'元宵猜灯谜', short:'元宵灯谜',
+  thumb:'assets/5-1-挂满彩灯.webp',
+  scenes:[
+    {img:'assets/5-1-挂满彩灯.webp', title:'挂满彩灯', tt:'挂满彩灯',
+     text:'元宵节到了，大观园挂满了五颜六色的彩灯！每一盏灯下面，都藏着一个谜语。',
+     chips:[
+       {k:'兔子灯', t:'兔子灯', d:'白白的兔子灯，长耳朵、红眼睛，肚子里点着一支小蜡烛。'},
+       {k:'莲花灯', t:'莲花灯', d:'一层层花瓣的莲花灯，粉粉的，挂在高高的梁下。'},
+       {k:'元宵节', t:'元宵节', d:'元宵节是正月十五，一家人看灯、猜谜、吃汤圆。'}
+     ]},
+    {img:'assets/5-2-宝玉挠头.webp', title:'宝玉挠头', tt:'宝玉挠头',
+     text:'宝玉看着灯谜，挠挠头：“这个谜底是……‘有头无颈’？”',
+     chips:[
+       {k:'挠头', t:'挠挠头', d:'想不出来的时候，很多人都会挠挠头。'},
+       {k:'灯谜', t:'灯谜', d:'灯谜就是写在纸条上、挂在灯下的谜语。'}
+     ]},
+    {img:'assets/5-3-黛玉点破.webp', title:'黛玉点破', tt:'黛玉点破',
+     text:'黛玉眨眨眼：“是鹅！”宝钗说：“我猜到啦！”大家一起欢呼。',
+     chips:[
+       {k:'猜谜', t:'猜谜', d:'有头没有脖子，说的就是伸着长脖子的大白鹅呀。'},
+       {k:'拍手', t:'拍手', d:'猜对了，大家“哇”地一起拍起手来。'}
+     ]},
+    {img:'assets/5-4-发奖抱抱.webp', title:'发奖抱抱', tt:'发奖抱抱',
+     text:'王熙凤把猜中的小灯笼奖品发给每个人，还给猜错的小朋友一个大大的拥抱：“没关系，下次再猜！”猜谜真好玩，原来动动脑筋，就能得到漂亮的礼物。',
+     chips:[
+       {k:'小灯笼', t:'小灯笼奖品', d:'一盏小小的兔子提灯，提着走夜路都不怕黑了。'},
+       {k:'抱一抱', t:'抱一抱', d:'没猜中也有人抱一抱，心里就不难过了。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'元宵节的彩灯下面藏着什么？', opts:['谜语','糖果','铜钱'], a:0,
+     tip:'每一盏灯下都挂着一张写着谜语的纸条。'},
+    {tag:'猜一猜', q:'“有头无颈（脖子）”的谜底是什么？', opts:['鹅','小鱼','小马'], a:0,
+     tip:'大白鹅有圆圆的头，却没有明显的脖子，伸得长长的——所以是鹅。'},
+    {tag:'想一想', q:'猜错的小朋友得到了什么？', opts:['一个大大的拥抱','被罚站','什么也没有'], a:0,
+     tip:'凤姐说“没关系，下次再猜”，还抱了抱他。'}
+  ]
+},
+{
+  id:6, sticker:'tanchun', game:'link',
+  title:'大观园诗社', short:'大观园诗社',
+  thumb:'assets/6-1-围坐铺纸.webp',
+  scenes:[
+    {img:'assets/6-1-围坐铺纸.webp', title:'围坐铺纸', tt:'围坐铺纸',
+     text:'春天，大观园里要办诗社啦！小朋友们围坐在石桌旁，你一句我一句地写诗。',
+     chips:[
+       {k:'宣纸', t:'宣纸', d:'薄薄的宣纸吸墨很好，写字的时候会闻到淡淡的纸香。'},
+       {k:'毛笔', t:'毛笔与砚台', d:'毛笔蘸上砚台里磨好的墨，就能写出黑黑的字。'},
+       {k:'诗社', t:'诗社', d:'诗社就是大家约好一起写诗、读诗的小聚会。'}
+     ]},
+    {img:'assets/6-2-黛玉写诗.webp', title:'黛玉写诗', tt:'黛玉写诗',
+     text:'林黛玉铺开纸笔，写道：“花谢花飞花满天。”',
+     chips:[
+       {k:'写诗', t:'花谢花飞花满天', d:'花落下来、飞起来，飞满了天——一句话就把整个春天写下来了。'},
+       {k:'低头', t:'低头写字', d:'写诗的时候要安安静静，一笔一笔慢慢来。'}
+     ]},
+    {img:'assets/6-3-宝玉鼓掌.webp', title:'宝玉鼓掌', tt:'宝玉鼓掌',
+     text:'宝玉拍手叫好：“写得太美啦！”',
+     chips:[
+       {k:'鼓掌', t:'鼓掌', d:'真心为朋友鼓掌，是最好的礼物。'},
+       {k:'笑', t:'得意的笑', d:'黛玉被夸得不好意思，抿着嘴偷偷笑。'}
+     ]},
+    {img:'assets/6-4-湘云抢说.webp', title:'湘云抢说', tt:'湘云抢说',
+     text:'宝钗说：“我们一起把春天写下来吧。”湘云抢着说：“我要写大雁飞过池塘！”大家你一句我一句，把大观园的春天写进了一首又一首小诗里。原来，一起写诗画画，能让快乐变成一首诗。',
+     chips:[
+       {k:'抢着说', t:'抢着说', d:'湘云最着急，手举得高高的。'},
+       {k:'大雁', t:'大雁', d:'大雁排成“一”字或“人”字，从池塘上飞过去。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'诗社里，小朋友们在一起做什么？', opts:['写诗','放风筝','钓鱼'], a:0,
+     tip:'大家围着石桌写诗，还互相叫好。'},
+    {tag:'选一选', q:'黛玉写下的第一句诗是什么？', opts:['“花谢花飞花满天”','“床前明月光”','“鹅鹅鹅”'], a:0,
+     tip:'“花谢花飞花满天”，一句话就把春天写下来了。'},
+    {tag:'选一选', q:'湘云抢着要写什么？', opts:['大雁飞过池塘','小鸭子游泳','柳树发芽'], a:0,
+     tip:'湘云想写大雁排着队从池塘上飞过去的样子。'}
+  ]
+},
+{
+  id:7, sticker:'xichun', game:'puzzle',
+  title:'惜春画大观园', short:'惜春画园',
+  thumb:'assets/7-2-一笔一笔画.webp',
+  scenes:[
+    {img:'assets/7-1-铺开长卷.webp', title:'铺开长卷', tt:'铺开长卷',
+     text:'小姐姐惜春要画一幅大观园的图画。她铺开长长的纸，拿起画笔。',
+     chips:[
+       {k:'长卷', t:'长卷', d:'长长的一卷纸，可以一直画下去，像一部慢慢展开的故事。'},
+       {k:'笔山', t:'笔山', d:'搁毛笔的小架子叫“笔山”，一支一支排得像小山。'}
+     ]},
+    {img:'assets/7-2-一笔一笔画.webp', title:'一笔一笔画', tt:'一笔一笔画',
+     text:'她一笔一笔地画：画了假山，画了池塘，画了亭子，还画了池塘里的大白鹅。',
+     chips:[
+       {k:'假山', t:'假山', d:'堆起来的石头山，上面有洞，可以钻来钻去。'},
+       {k:'亭子', t:'亭子', d:'八个角的亭子，没有墙，四面通风，在里面乘凉最舒服。'},
+       {k:'白鹅', t:'画里的白鹅', d:'她连池塘里的两只白鹅也画进去了。'}
+     ]},
+    {img:'assets/7-3-围看赞叹.webp', title:'围看赞叹', tt:'围看赞叹',
+     text:'宝玉凑近看：“哇，惜春姐姐画得真有本事！”黛玉说：“连花都被她画活了。”宝钗说：“画完这幅图，大观园就像被装进了画里。”',
+     chips:[
+       {k:'围看', t:'凑近看', d:'大家都弯着腰，头挤在一起看画。'},
+       {k:'画活了', t:'画活了', d:'画得好，看着就像真的花开在纸上一样。'}
+     ]},
+    {img:'assets/7-4-还要画小路.webp', title:'还要画小路', tt:'还要画小路',
+     text:'惜春笑着摇摇头：“还没画完呢，我要画到大观园每一条小路。”原来，耐心地做一件事，就能画出最美的风景。',
+     chips:[
+       {k:'小路', t:'每一条小路', d:'园子里弯弯的小路，一条条连起来，才是一座完整的园子。'},
+       {k:'耐心', t:'慢慢来', d:'不着急，一点一点画，最后就会画成最美的风景。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'惜春在画什么？', opts:['大观园','一只小猫','天上的月亮'], a:0,
+     tip:'她要把整座大观园画进长卷里。'},
+    {tag:'选一选', q:'画卷上除了假山、池塘、亭子，还画了什么？', opts:['池塘里的大白鹅','一条小船','一只小狗'], a:0,
+     tip:'连池塘里游的两只大白鹅也画进去了。'},
+    {tag:'想一想', q:'惜春画完了吗？', opts:['还没，她还要画每一条小路','已经画完了','她不想画了'], a:0,
+     tip:'她说：“还没画完呢，我要画到大观园每一条小路。”'}
+  ]
+},
+{
+  id:8, sticker:'daiyu', game:'petal',
+  title:'黛玉葬花', short:'黛玉葬花',
+  thumb:'assets/8-2-收集花瓣.webp',
+  scenes:[
+    {img:'assets/8-1-花瓣落下.webp', title:'花瓣落下', tt:'花瓣落下',
+     text:'春天快过去的时候，桃花的花瓣一片片落下来。林黛玉舍不得花瓣掉在泥里。',
+     chips:[
+       {k:'桃花', t:'桃花', d:'桃花开在春天，粉粉的一树，风一吹就下起花瓣雨。'},
+       {k:'落花', t:'落花', d:'花瓣落在地上，会被踩到、被泥盖住，黛玉看着心疼。'}
+     ]},
+    {img:'assets/8-2-收集花瓣.webp', title:'收集花瓣', tt:'收集花瓣',
+     text:'她拿起小篮子，把花瓣一片一片收集起来，轻轻埋进土里。',
+     chips:[
+       {k:'竹花篮', t:'竹花篮', d:'细细的竹条编成的小篮子，提在手里一点也不重。'},
+       {k:'一片一片', t:'一片一片', d:'她捡得很慢很轻，一片也不肯踩坏。'}
+     ]},
+    {img:'assets/8-3-宝玉来问.webp', title:'宝玉来问', tt:'宝玉来问',
+     text:'宝玉跑过来问：“黛玉妹妹，你为什么要埋花瓣呀？”黛玉说：“花谢了，会落在土里，明年春天，又会开出新的花呀。”',
+     chips:[
+       {k:'为什么', t:'为什么要埋', d:'花瓣回到土里会变成养分，明年春天，树上又会长出新的花。'},
+       {k:'认真地答', t:'认真地答', d:'黛玉说这话的时候，眼睛亮亮的。'}
+     ]},
+    {img:'assets/8-4-一起埋花田.webp', title:'一起埋花田', tt:'一起埋花田',
+     text:'宝玉也学着她的样子，一起收集花瓣。后来，他们把花瓣埋成一小片花田，告诉每一片花瓣：“明年春天，我们再来看你。”爱护花草的小姑娘，让每一片花瓣都得到了温柔的对待。',
+     chips:[
+       {k:'花田', t:'小花田', d:'小小一块土，埋着好多花瓣，还插了一根小木签做记号。'},
+       {k:'明年见', t:'明年春天见', d:'花开花落，一年一年，春天总会回来。'},
+       {k:'爱护花草', t:'爱护花草', d:'看花不摘花，让花开在枝头上，大家都能看。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'黛玉为什么要收集花瓣？', opts:['舍不得花瓣掉在泥里被踩坏','想做一个小枕头','想送给宝玉'], a:0,
+     tip:'她心疼落下来的花瓣，想把它们好好埋起来。'},
+    {tag:'想一想', q:'花瓣埋进土里，明年春天会怎样？', opts:['树上又开出新的花','变成一块石头','什么都不剩'], a:0,
+     tip:'花瓣变成养分，明年春天又会开出新的花。'},
+    {tag:'判一判', q:'花草也有生命，我们要轻轻对待它们。', opts:['对','不对'], a:0,
+     tip:'说得真好，看花不摘花，就是对花草最温柔的对待。'}
+  ]
+},
+/* ================= 卷二 · 日常趣事 ================= */
+{
+  id:9, vol:2, sticker:'qingwen', game:'tear',
+  title:'晴雯撕扇', short:'晴雯撕扇',
+  thumb:'assets/9-1-天热烦躁.webp',
+  scenes:[
+    {img:'assets/9-1-天热烦躁.webp', title:'天热烦躁', tt:'天热烦躁',
+     text:'夏天的午后，热得让人心里发闷。宝玉拿着扇子摇来摇去，还是觉得热，烦恼地叹了口气。',
+     chips:[
+       {k:'团扇', t:'团扇', d:'圆圆的团扇，扇面上画着一朵花，扇起来有风，也有点香。'},
+       {k:'蝉', t:'知了', d:'树上的知了“知了——知了——”地叫，越叫越显得天热。'},
+       {k:'柳树', t:'柳树', d:'夏天的柳条最绿，一动不动地垂着，连风都懒懒的。'}
+     ]},
+    {img:'assets/9-2-晴雯逗乐.webp', title:'晴雯逗乐', tt:'晴雯逗乐',
+     text:'晴雯看见宝玉烦恼，笑着说：“公子，你烦，我给你撕扇子解闷！”宝玉伸手拦住：“别撕呀，好扇子！”晴雯偏要撕，两人你拉我扯，闹成一团。',
+     chips:[
+       {k:'晴雯', t:'晴雯姐姐', d:'晴雯梳着一条黑亮的长辫子，水红色的小袖配月白裙，最爱笑也最会闹。'},
+       {k:'你拉我扯', t:'你拉我扯', d:'一个想撕、一个想拦，两个人的手都抓着扇子，谁也不让谁。'}
+     ]},
+    {img:'assets/9-3-扇子撕碎.webp', title:'扇子撕碎', tt:'扇子撕碎',
+     text:'“嘶啦”一声，扇子被撕成了两片。宝玉看着，又心疼又想笑：“你可真会闹！”',
+     chips:[
+       {k:'“嘶啦”', t:'嘶啦一声', d:'纸做的扇面一撕就开，声音是“嘶啦”的。'},
+       {k:'碎扇面', t:'碎扇面', d:'两片扇面飘下来，像两片大叶子，还带着画上的花。'}
+     ]},
+    {img:'assets/9-4-开心解闷.webp', title:'开心解闷', tt:'开心解闷',
+     text:'晴雯说：“扇子撕碎了，公子就不烦啦！”宝玉笑了。原来，烦恼的时候，有朋友逗逗乐，心就亮堂了。',
+     chips:[
+       {k:'笑', t:'笑成一团', d:'两个人笑得前仰后合，刚才的闷气一下子跑光了。'},
+       {k:'夏风', t:'一阵夏风', d:'风吹过来，把碎扇面吹得轻轻的，天好像也没那么热了。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'夏天午后，宝玉为什么心里发闷？', opts:['因为太热了','因为下雨了','因为肚子饿'], a:0,
+     tip:'天太热，扇子怎么扇都不凉快，人就烦了。'},
+    {tag:'选一选', q:'晴雯想用什么办法让宝玉开心？', opts:['撕扇子逗他','给他唱首歌','给他吃冰块'], a:0,
+     tip:'她说：“我给你撕扇子解闷！”'},
+    {tag:'判一判', q:'心里烦的时候，有朋友逗一逗，烦恼就会变轻。', opts:['对','不对'], a:0,
+     tip:'对呀，开心是会传染的。'}
+  ]
+},
+{
+  id:10, vol:2, sticker:'xiangling', game:'fill',
+  title:'香菱学诗', short:'香菱学诗',
+  thumb:'assets/10-1-想学写诗.webp',
+  scenes:[
+    {img:'assets/10-1-想学写诗.webp', title:'想学写诗', tt:'想学写诗',
+     text:'香菱特别想学写诗，她跑到黛玉面前：“姐姐，教我写诗吧！”黛玉说：“好呀，我们一起写。”',
+     chips:[
+       {k:'香菱', t:'香菱', d:'香菱梳着小小的双髻，穿浅杏色的衣裳，怀里总抱着一本书。'},
+       {k:'书', t:'旧书', d:'书角都翻卷了，说明她读了一遍又一遍。'},
+       {k:'书架', t:'书架', d:'一格一格的书架上，放着好多诗和画册。'}
+     ]},
+    {img:'assets/10-2-黛玉教诗.webp', title:'黛玉教诗', tt:'黛玉教诗',
+     text:'黛玉说：“写诗要先起句，再想要写什么。”香菱托着腮，听得可认真了。',
+     chips:[
+       {k:'起句', t:'先起一句', d:'写诗像说话，先说出第一句，后面就跟着来了。'},
+       {k:'托着腮', t:'托着腮', d:'认真听的时候，很多小朋友都会托着腮，眼睛一眨不眨。'}
+     ]},
+    {img:'assets/10-3-写了又改.webp', title:'写了又改', tt:'写了又改',
+     text:'香菱写了又改，改了又写，写了满满一纸，还是觉得不够好。',
+     chips:[
+       {k:'涂涂改改', t:'涂涂改改', d:'纸上有很多划掉的字，那是她想了一遍又一遍的痕迹。'},
+       {k:'珍惜纸', t:'一张纸', d:'写满一张纸不容易，写完的纸可以收起来，下次还能用背面。'}
+     ]},
+    {img:'assets/10-4-写出好诗.webp', title:'写出好诗', tt:'写出好诗',
+     text:'终于，香菱写出了一首自己满意的诗，高兴得跳起来：“我写出来啦！”原来，认真学一件事，就能慢慢做好它。',
+     chips:[
+       {k:'举起来', t:'高高举起', d:'写好一页纸，最想做的就是举起来给朋友看。'},
+       {k:'跳起来', t:'跳起来', d:'高兴得脚都离地了，这就是“开心到跳起来”。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'香菱想跟谁学写诗？', opts:['林黛玉','薛宝钗','王熙凤'], a:0,
+     tip:'她跑到黛玉面前，说：“姐姐，教我写诗吧！”'},
+    {tag:'选一选', q:'黛玉说，写诗要先做什么？', opts:['先起一句，再想写什么','先数一数有几个字','先画一朵花'], a:0,
+     tip:'先把第一句说出来，后面就顺了。'},
+    {tag:'选一选', q:'香菱写诗的时候是怎么做的？', opts:['写了又改，改了又写','写完就扔掉了','让别人替她写'], a:0,
+     tip:'她写了一整张纸，还是想写得更好。'}
+  ]
+},
+{
+  id:11, vol:2, sticker:'xiangyun', game:'gfind',
+  gcfg:{img:'assets/11-2-生火烤肉.webp', spots:[
+    {x:20,y:64,n:'小炭炉'}, {x:48,y:50,n:'小火苗'}, {x:66,y:58,n:'鹿肉'},
+    {x:39,y:73,n:'滋滋的油花'}, {x:79,y:33,n:'飘走的香味'}]},
+  title:'湘云烤鹿肉', short:'湘云烤鹿肉',
+  thumb:'assets/11-2-生火烤肉.webp',
+  scenes:[
+    {img:'assets/11-1-提议烤肉.webp', title:'提议烤肉', tt:'提议烤肉',
+     text:'冬天到了，史湘云拍手说：“我们来烤鹿肉吧！”大家都围过来：“好呀，好呀！”',
+     chips:[
+       {k:'炭炉', t:'小炭炉', d:'红泥做的小炉子，里面烧着炭，暗暗地发红。'},
+       {k:'雪', t:'雪地', d:'院子里落了一层薄雪，踩上去“咯吱咯吱”响。'},
+       {k:'拍手', t:'拍手叫好', d:'有好吃的一起吃，这件事最让人拍手。'}
+     ]},
+    {img:'assets/11-2-生火烤肉.webp', title:'生火烤肉', tt:'生火烤肉',
+     text:'炭炉里的火苗舔着鹿肉，滋滋地冒油。湘云翻来翻去，香味飘满了整个院子。',
+     chips:[
+       {k:'火苗', t:'火苗', d:'橙红色的小火苗一跳一跳，像在舔肉。'},
+       {k:'滋滋', t:'滋滋冒油', d:'肉烤热了会“滋滋”响，还会冒出小油花。'},
+       {k:'香味', t:'香味', d:'香味会顺着风跑，跑进每个人的鼻子里。'}
+     ]},
+    {img:'assets/11-3-大家吃.webp', title:'大家吃', tt:'大家吃',
+     text:'大家你一块我一块，吃得满嘴油光，笑得合不拢嘴：“真香呀！”',
+     chips:[
+       {k:'你一块我一块', t:'你一块我一块', d:'一起分着吃，比一个人吃更香。'},
+       {k:'满嘴油光', t:'满嘴油光', d:'吃得香的时候，嘴巴会亮亮的，记得擦一擦哦。'}
+     ]},
+    {img:'assets/11-4-又唱又跳.webp', title:'又唱又跳', tt:'又唱又跳',
+     text:'湘云吃着肉，又唱又跳：“冬天一点都不冷啦！”原来，大家一起吃热乎乎的肉，冷天也变得暖洋洋的。',
+     chips:[
+       {k:'又唱又跳', t:'又唱又跳', d:'开心到停不下来，脚跟着歌声自己就动了。'},
+       {k:'暖洋洋', t:'暖洋洋', d:'吃饱了热的东西，肚子里像揣了一个小太阳。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'冬天，是谁提议烤鹿肉的？', opts:['史湘云','林黛玉','薛宝钗'], a:0,
+     tip:'湘云最爽快，一拍手就提议：“我们来烤鹿肉吧！”'},
+    {tag:'选一选', q:'鹿肉在炭火上会发出什么声音？', opts:['滋滋地冒油','叮叮当当','咚咚咚'], a:0,
+     tip:'“滋滋”是油花爆开的声音。'},
+    {tag:'选一选', q:'吃完烤肉，湘云开心得做什么？', opts:['又唱又跳','回屋睡觉','生气不理人'], a:0,
+     tip:'她边吃边唱：“冬天一点都不冷啦！”'}
+  ]
+},
+{
+  id:12, vol:2, sticker:'zijuan', game:'gmeet',
+  gcfg:{people:[
+    {n:'紫鹃', g:'鹃', c:'#8f7fb8', s:'林姑娘要回自己家去啦，不回来咯！'},
+    {n:'贾宝玉', g:'宝', c:'#c8422f', s:'妹妹不能走呀！你别吓我。'},
+    {n:'林黛玉', g:'黛', c:'#5f7f9a', s:'紫鹃你别逗他了，他心实，当真呢。'}]},
+  title:'紫鹃试玉', short:'紫鹃试玉',
+  thumb:'assets/12-2-宝玉着急.webp',
+  scenes:[
+    {img:'assets/12-1-紫鹃逗他.webp', title:'紫鹃逗他', tt:'紫鹃逗他',
+     text:'紫鹃笑着对宝玉说：“林姑娘要回自己家去啦，不回来咯！”宝玉一听，脸都白了。',
+     chips:[
+       {k:'紫鹃', t:'紫鹃姐姐', d:'紫鹃是黛玉身边的丫鬟，梳低髻、别素簪，穿淡紫衣裙，最会照顾人。'},
+       {k:'脸都白了', t:'脸都白了', d:'吓一跳的时候，脸上的血色像被拿走了。'}
+     ]},
+    {img:'assets/12-2-宝玉着急.webp', title:'宝玉着急', tt:'宝玉着急',
+     text:'宝玉急得直跺脚：“妹妹不能走呀！”他抓着紫鹃的袖子，急得满头是汗。',
+     chips:[
+       {k:'跺脚', t:'直跺脚', d:'着急的时候，脚会自己一下一下地跺。'},
+       {k:'袖子', t:'抓住袖子', d:'拉着人不放，是想留住他。'}
+     ]},
+    {img:'assets/12-3-说逗你玩.webp', title:'说逗你玩', tt:'说逗你玩',
+     text:'紫鹃捂着嘴笑：“逗你玩呢，妹妹哪儿也不去！”宝玉愣了一下，扑哧笑了。',
+     chips:[
+       {k:'捂嘴笑', t:'捂着嘴笑', d:'忍不住笑又要装一下，就会捂着嘴。'},
+       {k:'松口气', t:'松一口气', d:'心里的石头落地了，人会“呼——”地吐出长长一口气。'}
+     ]},
+    {img:'assets/12-4-放心笑了.webp', title:'放心笑了', tt:'放心笑了',
+     text:'宝玉拍拍胸口，放心地笑了：“吓我一跳！”原来，担心的时候，听一句安心的话，心里就踏实了。',
+     chips:[
+       {k:'拍拍胸口', t:'拍拍胸口', d:'吓完之后拍拍胸口，是在安慰自己“没事啦”。'},
+       {k:'安心', t:'安心的话', d:'一句“别怕，我在”，比什么都管用。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'紫鹃说了什么，把宝玉吓坏了？', opts:['林姑娘要回家去了','宝玉要搬走了','园子要关起来了'], a:0,
+     tip:'“林姑娘要回自己家去啦，不回来咯！”'},
+    {tag:'选一选', q:'宝玉着急的时候做了什么？', opts:['直跺脚，抓着紫鹃的袖子','哈哈大笑','跑回去睡觉'], a:0,
+     tip:'他急得满头是汗，一个劲儿问来问去。'},
+    {tag:'选一选', q:'紫鹃其实是在做什么？', opts:['逗他玩','说的是真的','生他的气'], a:0,
+     tip:'紫鹃捂着嘴笑：“逗你玩呢！”'}
+  ]
+},
+{
+  id:13, vol:2, sticker:'jiamu', game:'griddle',
+  gcfg:{list:[
+    {q:'麻屋子，红帐子，里面住着个白胖子。', o:['花生','西瓜','桃子'], a:0},
+    {q:'身穿绿衣裳，肚里水汪汪，生的籽儿多，个个黑脸膛。', o:['梨','西瓜','南瓜'], a:1},
+    {q:'弯弯像小船，黄黄甜甜的，猴子最爱吃。', o:['茄子','柠檬','香蕉'], a:2}]},
+  title:'贾母猜谜', short:'贾母猜谜',
+  thumb:'assets/13-1-贾母出谜.webp',
+  scenes:[
+    {img:'assets/13-1-贾母出谜.webp', title:'贾母出谜', tt:'贾母出谜',
+     text:'贾母笑呵呵地说：“我出一个谜语，考考你们！”大家齐声说：“好呀好呀！”',
+     chips:[
+       {k:'贾母', t:'贾母', d:'银白头发拢在抹额里，穿绛紫色比甲，笑起来眼睛弯弯的，最爱猜谜。'},
+       {k:'抹额', t:'抹额', d:'额头上那条软软的带子叫“抹额”，既好看又暖和。'}
+     ]},
+    {img:'assets/13-2-宝玉挠头.webp', title:'宝玉挠头', tt:'宝玉挠头',
+     text:'宝玉挠挠头，猜了个错答案，逗得大家哈哈大笑。贾母说：“你这孩子，真逗！”',
+     chips:[
+       {k:'猜错', t:'猜错了', d:'猜错不要紧，说出来大家一起笑一笑，就变成了乐子。'},
+       {k:'哈哈大笑', t:'哈哈大笑', d:'笑声一阵一阵，屋梁都跟着响。'}
+     ]},
+    {img:'assets/13-3-宝钗猜中.webp', title:'宝钗猜中', tt:'宝钗猜中',
+     text:'宝钗眨眨眼：“我猜到啦！”贾母拍手叫好：“真聪明！”',
+     chips:[
+       {k:'眨眨眼', t:'眨眨眼', d:'想到答案的时候，眼睛会先亮一下。'},
+       {k:'拍手叫好', t:'拍手叫好', d:'为别人鼓掌，是很好的一种夸人方式。'}
+     ]},
+    {img:'assets/13-4-其乐融融.webp', title:'其乐融融', tt:'其乐融融',
+     text:'大家你一言我一语，猜得可热闹了。原来，一家人一起猜谜，比什么礼物都开心。',
+     chips:[
+       {k:'一家人', t:'一家人', d:'围坐在一起说说笑笑，就是这个样子。'},
+       {k:'其乐融融', t:'其乐融融', d:'“其乐融融”就是大家一起都很快乐。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'是谁出谜语考大家？', opts:['贾母','贾宝玉','晴雯'], a:0,
+     tip:'贾母笑呵呵地说：“我出一个谜语，考考你们！”'},
+    {tag:'选一选', q:'宝玉猜谜猜得怎么样？', opts:['猜错了，逗得大家笑','一下就猜中了','怎么也不肯猜'], a:0,
+     tip:'贾母笑他：“你这孩子，真逗！”'},
+    {tag:'选一选', q:'最后是谁猜中了谜语？', opts:['薛宝钗','林黛玉','史湘云'], a:0,
+     tip:'宝钗眨眨眼：“我猜到啦！”'}
+  ]
+},
+{
+  id:14, vol:2, sticker:'pinger', game:'glink',
+  gcfg:{
+    left:[{n:'平儿', c:'#7fae9f'}, {n:'凤姐', c:'#b8553f'}, {n:'宝玉', c:'#c8422f'}],
+    right:[{t:'分出胭脂，妆理得漂漂亮亮', a:0}, {t:'病了还记挂着家里的事', a:1}, {t:'笑着说“真好看”', a:2}]},
+  title:'平儿理妆', short:'平儿理妆',
+  thumb:'assets/14-1-帮凤姐理妆.webp',
+  scenes:[
+    {img:'assets/14-1-帮凤姐理妆.webp', title:'帮凤姐理妆', tt:'帮凤姐理妆',
+     text:'平儿细心地帮凤姐整理衣领和发髻，一边理一边说：“姐姐今天真漂亮！”',
+     chips:[
+       {k:'平儿', t:'平儿姐姐', d:'浅碧色衣裙，头发梳得利落整齐，手上总捧着妆盒，又温柔又能干。'},
+       {k:'发髻', t:'发髻', d:'把头发挽成圆圆的一团，用簪子别住，叫发髻。'},
+       {k:'衣领', t:'衣领', d:'领子理正了，人看起来就精神。'}
+     ]},
+    {img:'assets/14-2-分胭脂.webp', title:'分胭脂', tt:'分胭脂',
+     text:'平儿还把自己的胭脂分给姐妹们：“大家一起美美的！”姐妹们笑着接过来。',
+     chips:[
+       {k:'胭脂', t:'胭脂', d:'一小盒红红的胭脂，点在脸颊上，脸就红扑扑的。'},
+       {k:'分给大家', t:'分给大家', d:'好东西分着用，快乐也会变多。'}
+     ]},
+    {img:'assets/14-3-大家都夸.webp', title:'大家都夸', tt:'大家都夸',
+     text:'大家都夸她：“平儿姐姐真好，又细心又大方！”平儿不好意思地笑了。',
+     chips:[
+       {k:'竖大拇指', t:'竖大拇指', d:'这是“你真棒”的手势。'},
+       {k:'不好意思', t:'不好意思', d:'被夸得脸红了，就是“不好意思”。'}
+     ]},
+    {img:'assets/14-4-温柔待人.webp', title:'温柔待人', tt:'温柔待人',
+     text:'原来，对人细心又大方，大家心里都暖暖的。温柔待人，自己也会收获满满的快乐。',
+     chips:[
+       {k:'细心', t:'细心', d:'能看见别人没注意的小事，就叫细心。'},
+       {k:'大方', t:'大方', d:'愿意把自己的东西分给别人，就是大方。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'平儿帮谁整理衣领和发髻？', opts:['王熙凤','贾母','史湘云'], a:0,
+     tip:'她一边理一边说：“姐姐今天真漂亮！”'},
+    {tag:'选一选', q:'平儿把自己的什么分给了姐妹们？', opts:['胭脂','点心','扇子'], a:0,
+     tip:'“大家一起美美的！”'},
+    {tag:'想一想', q:'大家为什么都夸平儿？', opts:['她又细心又大方','她跑得最快','她唱歌最好听'], a:0,
+     tip:'细心又大方的人，谁都会喜欢。'}
+  ]
+},
+{
+  id:15, vol:2, sticker:'baoyu', game:'gift',
+  title:'宝玉生日', short:'宝玉生日',
+  thumb:'assets/15-2-收礼物.webp',
+  scenes:[
+    {img:'assets/15-1-生日快到.webp', title:'生日快到', tt:'生日快到',
+     text:'宝玉的生日快到了，贾府里张灯结彩，准备热热闹闹地给他过生日。',
+     chips:[
+       {k:'张灯结彩', t:'张灯结彩', d:'挂上灯笼、系上彩带，就是“张灯结彩”。'},
+       {k:'彩带', t:'彩带', d:'一条条红红绿绿的带子，风一吹就飘。'}
+     ]},
+    {img:'assets/15-2-收礼物.webp', title:'收礼物', tt:'收礼物',
+     text:'大家你一份我一份地送礼物，宝玉拆开盒子，眼睛都亮了：“谢谢大家！”',
+     chips:[
+       {k:'礼物盒', t:'礼物盒', d:'用彩纸包起来的小盒子，最让人好奇里面是什么。'},
+       {k:'谢谢', t:'说谢谢', d:'收到礼物，先说一声“谢谢”，送的人也会开心。'}
+     ]},
+    {img:'assets/15-3-猜谜唱戏.webp', title:'猜谜唱戏', tt:'猜谜唱戏',
+     text:'大家还一起猜谜、看小戏，宝玉和大家笑作一团：“今天真开心！”',
+     chips:[
+       {k:'小戏', t:'看小戏', d:'台上的人唱唱跳跳讲故事，就叫“小戏”。'},
+       {k:'笑作一团', t:'笑作一团', d:'大家挤在一起笑，像一团热乎乎的云。'}
+     ]},
+    {img:'assets/15-4-开心许愿.webp', title:'开心许愿', tt:'开心许愿',
+     text:'宝玉双手合十许愿：“希望大家每天都开心！”原来，和喜欢的人一起过生日，就是最棒的礼物。',
+     chips:[
+       {k:'许愿', t:'许愿', d:'闭上眼睛、双手合十，在心里说一个愿望。'},
+       {k:'最棒的礼物', t:'最棒的礼物', d:'有时候，礼物不是盒子里的东西，而是身边的人。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'宝玉过生日，贾府里变成什么样？', opts:['张灯结彩，热热闹闹','冷冷清清，没人来','下起了大雪'], a:0,
+     tip:'到处挂着灯笼和彩带。'},
+    {tag:'选一选', q:'大家送给宝玉什么？', opts:['好多礼物','一棵大树','一匹小马'], a:0,
+     tip:'你一份我一份，宝玉拆礼物拆得眼睛都亮了。'},
+    {tag:'想一想', q:'宝玉许的愿望是什么？', opts:['希望大家每天都开心','想要更多礼物','想吃一个大蛋糕'], a:0,
+     tip:'他心里想的是大家，不是自己。'}
+  ]
+},
+{
+  id:16, vol:2, sticker:'tanchun', game:'gpuzzle',
+  gcfg:{img:'assets/16-3-井井有条.webp'},
+  title:'探春理家', short:'探春理家',
+  thumb:'assets/16-2-探春帮忙.webp',
+  scenes:[
+    {img:'assets/16-1-凤姐病了.webp', title:'凤姐病了', tt:'凤姐病了',
+     text:'凤姐生病了，躺在床上休息。大观园里的家务，一时没人打理。',
+     chips:[
+       {k:'药碗', t:'药碗', d:'床边放着一只小碗，里面是苦苦的药。'},
+       {k:'休息', t:'好好休息', d:'生病了就要盖好被子，好好睡一觉。'}
+     ]},
+    {img:'assets/16-2-探春帮忙.webp', title:'探春帮忙', tt:'探春帮忙',
+     text:'探春说：“我来帮忙打理吧！”她坐在桌前，拿着账本，一笔一笔地记。',
+     chips:[
+       {k:'账本', t:'账本', d:'一本记着“谁做了什么、用了多少”的小本子。'},
+       {k:'一笔一笔', t:'一笔一笔', d:'不着急，先记清楚第一笔，再记第二笔。'}
+     ]},
+    {img:'assets/16-3-井井有条.webp', title:'井井有条', tt:'井井有条',
+     text:'探春把事情安排得井井有条，谁该做什么，都说得清清楚楚。',
+     chips:[
+       {k:'井井有条', t:'井井有条', d:'“井井有条”就是一件一件排得整整齐齐，一点也不乱。'},
+       {k:'安排', t:'安排事情', d:'先想好谁做什么，事情就顺了。'}
+     ]},
+    {img:'assets/16-4-大家都夸.webp', title:'大家都夸', tt:'大家都夸',
+     text:'大家都夸她：“探春真能干！”探春谦虚地笑了。原来，肯帮忙又认真做事的人，最让人佩服。',
+     chips:[
+       {k:'能干', t:'能干', d:'会做事、做得好，就叫能干。'},
+       {k:'谦虚', t:'谦虚', d:'被夸了还说“我还要再学学”，就是谦虚。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'谁生病了，家务一时没人打理？', opts:['王熙凤','贾母','林黛玉'], a:0,
+     tip:'凤姐躺在床上休息，园子里的事就没人管了。'},
+    {tag:'选一选', q:'探春是怎么帮忙的？', opts:['拿账本一笔一笔地记','睡了一整天','跑去玩了'], a:0,
+     tip:'她说：“我来帮忙打理吧！”'},
+    {tag:'选一选', q:'大家是怎么夸探春的？', opts:['探春真能干','探春真会唱歌','探春真能吃'], a:0,
+     tip:'她把事情安排得井井有条，谁都要夸一句。'}
+  ]
+},
+{
+  id:17, vol:3, sticker:'yuanchun', game:'lightup',
+  title:'元妃省亲', short:'元妃省亲',
+  thumb:'assets/17-2-迎接元春.webp',
+  scenes:[
+    {img:'assets/17-1-园子打扮.webp', title:'园子打扮', tt:'园子打扮',
+     text:'元春姐姐要回家探亲啦！大观园里张灯结彩，大家忙忙碌碌地布置，想给她一个惊喜。',
+     chips:[
+       {k:'张灯结彩', t:'张灯结彩', d:'挂上灯笼、拉上彩绸，把地方打扮得喜气洋洋。'},
+       {k:'布置', t:'布置', d:'把东西摆好、挂好，让地方变漂亮。'}
+     ]},
+    {img:'assets/17-2-迎接元春.webp', title:'迎接元春', tt:'迎接元春',
+     text:'元春姐姐穿着华丽的衣裳，缓步走进园子。家人们高兴地迎上去：“姐姐回来啦！”',
+     chips:[
+       {k:'宫装', t:'华丽宫装', d:'绣着金线的长裙，走路时像有光在流动。'},
+       {k:'迎上去', t:'迎上去', d:'远远看见亲人，就跑上前去接，这叫迎接。'}
+     ]},
+    {img:'assets/17-3-一起游玩.webp', title:'一起游玩', tt:'一起游玩',
+     text:'元春姐姐和大家一起看花、看灯，笑声飘满了整个园子：“好久不见，真想你们！”',
+     chips:[
+       {k:'看花看灯', t:'看花看灯', d:'一边走一边看，慢慢逛，最舒服。'},
+       {k:'好久不见', t:'好久不见', d:'很久没见面，一见面就想抱一抱。'}
+     ]},
+    {img:'assets/17-4-依依不舍.webp', title:'依依不舍', tt:'依依不舍',
+     text:'分别的时候，元春姐姐一步三回头：“我还会再回来看你们的！”大家挥手，舍不得她走。',
+     chips:[
+       {k:'一步三回头', t:'一步三回头', d:'走一步就回头看三下，因为舍不得。'},
+       {k:'舍不得', t:'舍不得', d:'很喜欢的人要走，心里会紧一下，这就是舍不得。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'这一集，是谁回家探亲？', opts:['元春姐姐','湘云','妙玉'], a:0,
+     tip:'元春姐姐回家，大家在大观园里迎接她。'},
+    {tag:'选一选', q:'园子里为什么挂满灯笼、拉起红绸？', opts:['为了迎接元春姐姐','为了睡觉','为了下雨'], a:0,
+     tip:'大家想把园子打扮得漂漂亮亮，给她一个惊喜。'},
+    {tag:'选一选', q:'分别的时候，元春姐姐是什么样子？', opts:['一步三回头','头也不回地走了','生气地走了'], a:0,
+     tip:'她舍不得走，说：“我还会再回来看你们的！”'}
+  ]
+},
+{
+  id:18, vol:3, sticker:'xiangyun', game:'griddle',
+  gcfg:{icon:'📜', list:[
+    {q:'宝玉先起一句：“雪落满山白”，下一句该谁说？', o:['我也接一句！','我不玩了','我要睡觉'], a:0},
+    {q:'“雪落满山白”后面，接哪一句最顺？', o:['红梅开一枝','螃蟹真好吃','风筝飞得高'], a:0},
+    {q:'大家把什么写进了诗里？', o:['雪景','螃蟹','灯谜'], a:0}]},
+  title:'芦雪庵联诗', short:'芦雪庵联诗',
+  thumb:'assets/18-2-围坐起句.webp',
+  scenes:[
+    {img:'assets/18-1-雪后芦雪庵.webp', title:'雪后芦雪庵', tt:'雪后芦雪庵',
+     text:'一场大雪过后，芦雪庵被白雪盖住了顶。大家踩着雪，笑嘻嘻地走来。',
+     chips:[
+       {k:'芦雪庵', t:'芦雪庵', d:'大观园里一座靠水的小屋，冬天雪一落，像盖了白棉被。'},
+       {k:'踩着雪', t:'踩着雪', d:'雪被踩下去会“咯吱咯吱”响，还留下小脚印。'}
+     ]},
+    {img:'assets/18-2-围坐起句.webp', title:'围坐起句', tt:'围坐起句',
+     text:'大家围坐在火炉旁，宝玉先起一句诗：“雪落满山白。”大家笑着说：“我也接一句！”',
+     chips:[
+       {k:'起句', t:'起句', d:'一首诗的第一句，就像开门的第一下。'},
+       {k:'火炉', t:'火炉', d:'红红的小炉子，烤得人手心暖暖的。'}
+     ]},
+    {img:'assets/18-3-你一句我一句.webp', title:'你一句我一句', tt:'你一句我一句',
+     text:'黛玉、宝钗、湘云你一句我一句地接诗，把雪景写得又美又热闹。',
+     chips:[
+       {k:'联诗', t:'联诗', d:'一个人一句，接着往下写，合起来就是一首长诗。'},
+       {k:'你一句我一句', t:'你一句我一句', d:'像传小球一样，轮流说话。'}
+     ]},
+    {img:'assets/18-4-诗成欢笑.webp', title:'诗成欢笑', tt:'诗成欢笑',
+     text:'一首长长的诗写成了，大家举起诗卷，笑作一团：“我们把雪写进诗里啦！”',
+     chips:[
+       {k:'诗卷', t:'诗卷', d:'写好的诗卷成长长的一卷，展开来能读好久。'},
+       {k:'笑作一团', t:'笑作一团', d:'大家笑得东倒西歪，挤成一堆。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'大家在哪里围坐联诗？', opts:['芦雪庵','螃蟹宴上','风筝草地'], a:0,
+     tip:'雪后的芦雪庵，屋里有个暖暖的火炉。'},
+    {tag:'选一选', q:'是谁先起的第一句诗？', opts:['贾宝玉','史湘云','妙玉'], a:0,
+     tip:'宝玉先说：“雪落满山白。”'},
+    {tag:'选一选', q:'大家把什么写进了诗里？', opts:['雪景','螃蟹','灯谜'], a:0,
+     tip:'他们说：“我们把雪写进诗里啦！”'}
+  ]
+},
+{
+  id:19, vol:3, sticker:'xichun', game:'bloom',
+  title:'白雪红梅', short:'白雪红梅',
+  thumb:'assets/19-1-雪中红梅.webp',
+  scenes:[
+    {img:'assets/19-1-雪中红梅.webp', title:'雪中红梅', tt:'雪中红梅',
+     text:'雪白的园子里，开了一树红红的梅花。林黛玉仰着头：“这梅花，真好看！”',
+     chips:[
+       {k:'红梅', t:'红梅', d:'冬天开的花，越冷越香，红得像小灯笼。'},
+       {k:'仰头', t:'仰着头', d:'看高处的东西，脖子会往后仰。'}
+     ]},
+    {img:'assets/19-2-赏梅.webp', title:'赏梅', tt:'赏梅',
+     text:'宝玉、黛玉、宝钗围在梅树下，你一言我一语地夸：“红梅配白雪，真美呀！”',
+     chips:[
+       {k:'赏梅', t:'赏梅', d:'安安静静地看花、闻香，就叫赏。'},
+       {k:'红梅配白雪', t:'红梅配白雪', d:'红配白，一个热闹一个干净，最好看。'}
+     ]},
+    {img:'assets/19-3-折梅.webp', title:'折梅', tt:'折梅',
+     text:'湘云踮起脚，折下一枝红梅，举着给大家看：“看，我折到梅花啦！”',
+     chips:[
+       {k:'踮脚', t:'踮起脚', d:'脚跟抬起来，人就变高了。'},
+       {k:'折一枝', t:'折一枝', d:'轻轻掰下一小枝，花还能插在瓶里看。'}
+     ]},
+    {img:'assets/19-4-画梅.webp', title:'画梅', tt:'画梅',
+     text:'惜春坐在雪地里，把红梅画进画本：“我要把这幅美景留下来！”原来，美景要用心看，更要用心记。',
+     chips:[
+       {k:'画本', t:'画本', d:'一本专门画画的本子，走到哪儿带到哪儿。'},
+       {k:'用心记', t:'用心记', d:'看过的东西记在心里，就永远不会丢。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'雪白的园子里开的是什么花？', opts:['红梅','桃花','荷花'], a:0,
+     tip:'冬天开红梅，红梅配白雪最好看。'},
+    {tag:'选一选', q:'是谁踮起脚折下一枝红梅？', opts:['史湘云','林黛玉','薛宝钗'], a:0,
+     tip:'湘云举着梅花喊：“我折到梅花啦！”'},
+    {tag:'选一选', q:'谁把红梅画进了画本？', opts:['贾惜春','王熙凤','贾母'], a:0,
+     tip:'惜春爱画画，她说要“把这幅美景留下来”。'}
+  ]
+},
+{
+  id:20, vol:3, sticker:'miaoyu', game:'tea',
+  title:'妙玉品茶', short:'妙玉品茶',
+  thumb:'assets/20-2-泡香茶.webp',
+  scenes:[
+    {img:'assets/20-1-摆茶具.webp', title:'摆茶具', tt:'摆茶具',
+     text:'妙玉姐姐请大家喝茶。她细心地摆开精致的茶具，动作又轻又慢。',
+     chips:[
+       {k:'茶具', t:'茶具', d:'小茶壶、小茶杯、小茶则，都是喝茶用的。'},
+       {k:'又轻又慢', t:'又轻又慢', d:'拿杯子要轻，倒水要慢，茶才不洒。'}
+     ]},
+    {img:'assets/20-2-泡香茶.webp', title:'泡香茶', tt:'泡香茶',
+     text:'茶壶里水汽袅袅，茶香飘满了屋子。妙玉姐姐微笑着，给大家斟上一杯杯热茶。',
+     chips:[
+       {k:'水汽', t:'水汽袅袅', d:'热水冒出的白气，轻轻往上飘。'},
+       {k:'斟茶', t:'斟茶', d:'把茶倒进小杯子里，只倒七分满。'}
+     ]},
+    {img:'assets/20-3-细细品茶.webp', title:'细细品茶', tt:'细细品茶',
+     text:'大家端着小茶杯，细细地品：“嗯，好香呀！”原来，慢慢品，日子才有滋有味。',
+     chips:[
+       {k:'品茶', t:'品茶', d:'小口小口地喝，尝一尝香味，叫品。'},
+       {k:'有滋有味', t:'有滋有味', d:'不着急，慢慢来，才尝得出好味道。'}
+     ]},
+    {img:'assets/20-4-茶香满屋.webp', title:'茶香满屋', tt:'茶香满屋',
+     text:'大家你一言我一语，聊得可开心了。一杯热茶，让屋子里暖融融的。',
+     chips:[
+       {k:'暖融融', t:'暖融融', d:'从手心一直暖到心里。'},
+       {k:'聊得开心', t:'聊得开心', d:'说说话、笑一笑，时间过得特别快。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'是谁请大家喝茶？', opts:['妙玉姐姐','王熙凤','刘姥姥'], a:0,
+     tip:'妙玉爱喝茶，茶具也特别精致。'},
+    {tag:'选一选', q:'茶壶里冒出来的是什么？', opts:['白白的水汽','小泡泡糖','彩色的烟'], a:0,
+     tip:'热水一冲，白气就袅袅地飘起来了。'},
+    {tag:'选一选', q:'大家是怎么喝茶的？', opts:['小口小口地细细品','一口全喝完','倒掉不喝'], a:0,
+     tip:'慢慢品，日子才有滋有味。'}
+  ]
+},
+{
+  id:21, vol:3, sticker:'xifeng', game:'griddle',
+  gcfg:{list:[
+    {q:'身上穿绿袄，肚里水汪汪，生的籽儿多，个个黑脸膛。', o:['西瓜','灯笼','苹果'], a:0},
+    {q:'红红圆圆挂门前，一到过节就点亮。', o:['灯笼','香蕉','石头'], a:0},
+    {q:'千条线，万条线，掉进水里都不见。', o:['雨','面条','棉花'], a:0}]},
+  title:'灯谜大会', short:'灯谜大会',
+  thumb:'assets/21-1-挂灯谜.webp',
+  scenes:[
+    {img:'assets/21-1-挂灯谜.webp', title:'挂灯谜', tt:'挂灯谜',
+     text:'大观园办起了灯谜大会！满园子挂满了红彤彤的灯谜条。',
+     chips:[
+       {k:'灯谜', t:'灯谜', d:'把谜语写在纸条上，挂在灯下让人猜。'},
+       {k:'红彤彤', t:'红彤彤', d:'一大片红色，看着就热闹。'}
+     ]},
+    {img:'assets/21-2-猜灯谜.webp', title:'猜灯谜', tt:'猜灯谜',
+     text:'宝玉挠挠头猜谜，黛玉在旁边笑着提示：“你再想想看！”大家围过来，一起猜。',
+     chips:[
+       {k:'挠头', t:'挠挠头', d:'想不出来的时候，手会自己去挠头。'},
+       {k:'提示', t:'提示', d:'不直接说答案，只说一点点，帮你想出来。'}
+     ]},
+    {img:'assets/21-3-猜中得奖.webp', title:'猜中得奖', tt:'猜中得奖',
+     text:'猜中的小朋友，举着奖品高兴得直跳：“我猜中啦！”凤姐笑着把奖品发给大家。',
+     chips:[
+       {k:'奖品', t:'奖品', d:'做得好得到的小礼物，不一定贵，但很开心。'},
+       {k:'直跳', t:'高兴得直跳', d:'太开心了，脚就自己蹦起来。'}
+     ]},
+    {img:'assets/21-4-笑声不断.webp', title:'笑声不断', tt:'笑声不断',
+     text:'大家你一言我一语，笑声不断。原来，动动脑筋，猜谜真好玩！',
+     chips:[
+       {k:'动脑筋', t:'动动脑筋', d:'先想一想，再回答，脑子越用越灵。'},
+       {k:'笑声不断', t:'笑声不断', d:'笑一阵又一阵，停不下来。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'灯谜大会上，满园子挂的是什么？', opts:['红彤彤的灯谜条','大螃蟹','风筝'], a:0,
+     tip:'灯谜写在纸条上，挂在灯笼下面。'},
+    {tag:'选一选', q:'宝玉猜不出来时，谁在旁边提示他？', opts:['林黛玉','史湘云','妙玉'], a:0,
+     tip:'黛玉笑着说：“你再想想看！”'},
+    {tag:'选一选', q:'猜中了会怎么样？', opts:['得到奖品，高兴得直跳','要罚站','要睡觉'], a:0,
+     tip:'凤姐笑着把奖品发给大家。'}
+  ]
+},
+{
+  id:22, vol:3, sticker:'baoyu', game:'kite',
+  title:'放风筝', short:'放风筝',
+  thumb:'assets/22-2-起跑放线.webp',
+  scenes:[
+    {img:'assets/22-1-拿出风筝.webp', title:'拿出风筝', tt:'拿出风筝',
+     text:'春风吹呀吹，大家拿出五颜六色的风筝：“我们放风筝去咯！”',
+     chips:[
+       {k:'风筝', t:'风筝', d:'纸做的，有线牵着，风一来就飞上天。'},
+       {k:'春风', t:'春风', d:'春天的风软软的，正好放风筝。'}
+     ]},
+    {img:'assets/22-2-起跑放线.webp', title:'起跑放线', tt:'起跑放线',
+     text:'宝玉举着风筝跑呀跑，风筝呼啦一下飞上了天：“飞起来啦！”',
+     chips:[
+       {k:'跑', t:'跑起来', d:'风筝要先跑起来，才有风托着它。'},
+       {k:'呼啦', t:'呼啦一下', d:'飞起来的那一声，像小翅膀扇风。'}
+     ]},
+    {img:'assets/22-3-风筝高飞.webp', title:'风筝高飞', tt:'风筝高飞',
+     text:'风筝越飞越高，天空里飞着燕子、蝴蝶风筝。大家仰着头，看得心花怒放。',
+     chips:[
+       {k:'越飞越高', t:'越飞越高', d:'一边放线，一边往后退，风筝就越飞越高。'},
+       {k:'心花怒放', t:'心花怒放', d:'开心得像心里开了一片花。'}
+     ]},
+    {img:'assets/22-4-追着跑.webp', title:'追着跑', tt:'追着跑',
+     text:'有一只风筝线断了，飞远了，大家笑着追：“别跑呀，等等我！”原来，放风筝的快乐，是追着跑也追不完的。',
+     chips:[
+       {k:'线断了', t:'线断了', d:'线一断，风筝就自己飞走了。'},
+       {k:'追着跑', t:'追着跑', d:'笑着跑着去追，追不到也开心。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'大家是在什么季节放风筝？', opts:['春天','冬天','秋天'], a:0,
+     tip:'春风吹呀吹，正好放风筝。'},
+    {tag:'选一选', q:'宝玉是怎么让风筝飞上天的？', opts:['举着风筝跑起来','坐着不动','把线剪断'], a:0,
+     tip:'跑起来，风托着风筝，“呼啦”一下就上去了。'},
+    {tag:'选一选', q:'有一只风筝线断了，大家怎么做？', opts:['笑着追着跑','哭了起来','回家睡觉'], a:0,
+     tip:'他们说：“别跑呀，等等我！”'}
+  ]
+},
+{
+  id:23, vol:3, sticker:'baochai', game:'crab',
+  title:'螃蟹宴', short:'螃蟹宴',
+  thumb:'assets/23-1-围坐摆蟹.webp',
+  scenes:[
+    {img:'assets/23-1-围坐摆蟹.webp', title:'围坐摆蟹', tt:'围坐摆蟹',
+     text:'秋天到了，大家围坐在一起，桌上摆满了大螃蟹：“我们来吃螃蟹吧！”',
+     chips:[
+       {k:'螃蟹', t:'螃蟹', d:'横着走的小家伙，蒸熟了会变成红红的。'},
+       {k:'秋意', t:'秋意', d:'菊花开、银杏黄，秋天到了。'}
+     ]},
+    {img:'assets/23-2-剥螃蟹.webp', title:'剥螃蟹', tt:'剥螃蟹',
+     text:'宝玉认真地剥螃蟹，剥出黄澄澄的蟹黄：“看我剥得多完整！”',
+     chips:[
+       {k:'蟹黄', t:'蟹黄', d:'螃蟹里橙黄色的部分，最香。'},
+       {k:'完整', t:'完整', d:'一点没弄破，整整齐齐，就叫完整。'}
+     ]},
+    {img:'assets/23-3-蘸醋吃.webp', title:'蘸醋吃', tt:'蘸醋吃',
+     text:'大家把蟹肉蘸进醋碟里，吃得满嘴油光：“真鲜呀！”',
+     chips:[
+       {k:'蘸醋', t:'蘸醋', d:'轻轻地在小碟里点一下，味道更鲜。'},
+       {k:'满嘴油光', t:'满嘴油光', d:'吃得太香，嘴巴亮亮的，记得擦一擦。'}
+     ]},
+    {img:'assets/23-4-开怀大笑.webp', title:'开怀大笑', tt:'开怀大笑',
+     text:'大家你剥我吃，笑作一团：“螃蟹真好吃！”原来，一起吃东西，连味道都变得更香了。',
+     chips:[
+       {k:'你剥我吃', t:'你剥我吃', d:'一个人剥，大家分着吃，最热闹。'},
+       {k:'开怀大笑', t:'开怀大笑', d:'张开嘴巴，笑得特别响。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'秋天的时候，大家围坐吃什么？', opts:['大螃蟹','西瓜','冰棍'], a:0,
+     tip:'秋风起了，螃蟹最肥美。'},
+    {tag:'选一选', q:'宝玉剥出来的蟹黄是什么颜色？', opts:['黄澄澄','黑乎乎','蓝湛湛'], a:0,
+     tip:'他说：“看我剥得多完整！”'},
+    {tag:'选一选', q:'蟹肉要蘸什么才更鲜？', opts:['醋','糖','盐巴一大把'], a:0,
+     tip:'轻轻蘸一下醋碟，鲜味就出来了。'}
+  ]
+},
+{
+  id:24, vol:3, sticker:'xiangling', game:'order',
+  gcfg:{lines:['春风吹来花满枝','我们提笔写小诗','一字一句都用心']},
+  title:'黛玉教写诗', short:'黛玉教写诗',
+  thumb:'assets/24-1-香菱求教.webp',
+  scenes:[
+    {img:'assets/24-1-香菱求教.webp', title:'香菱求教', tt:'香菱求教',
+     text:'香菱跑到黛玉面前：“姐姐，再教教我写诗吧！”黛玉说：“好呀，我们慢慢来。”',
+     chips:[
+       {k:'求教', t:'求教', d:'不懂就问，请别人教自己。'},
+       {k:'慢慢来', t:'慢慢来', d:'不着急，一步一步学，才学得牢。'}
+     ]},
+    {img:'assets/24-2-先读诗.webp', title:'先读诗', tt:'先读诗',
+     text:'黛玉说：“写诗之前，先读一读好诗。”她翻开诗集，一句一句地读给香菱听。',
+     chips:[
+       {k:'诗集', t:'诗集', d:'一本收着好多诗的书。'},
+       {k:'一句一句', t:'一句一句', d:'读得慢一点，才能读出味道。'}
+     ]},
+    {img:'assets/24-3-教起句.webp', title:'教起句', tt:'教起句',
+     text:'黛玉执笔示范：“起句要像开门一样，先让人好奇。”香菱一笔一画地记。',
+     chips:[
+       {k:'执笔', t:'执笔', d:'手指轻轻捏住笔杆，手腕悬着不碰桌子。'},
+       {k:'起句', t:'起句', d:'开头第一句，像开门，要引人往里看。'}
+     ]},
+    {img:'assets/24-4-香菱写诗.webp', title:'香菱写诗', tt:'香菱写诗',
+     text:'香菱终于写下了一首自己满意的诗，举给黛玉看：“姐姐，我写出来啦！”黛玉拍手叫好：“真棒！”原来，耐心教、用心学，就能把诗写好。',
+     chips:[
+       {k:'满意', t:'满意', d:'自己看了也觉得好，心里亮亮的。'},
+       {k:'耐心', t:'耐心', d:'一遍不行就再来一遍，不着急不放弃。'}
+     ]}
+  ],
+  quiz:[
+    {tag:'选一选', q:'香菱请谁教她写诗？', opts:['林黛玉','王熙凤','贾母'], a:0,
+     tip:'她说：“姐姐，再教教我写诗吧！”'},
+    {tag:'选一选', q:'写诗之前，黛玉让香菱先做什么？', opts:['先读一读好诗','先睡一觉','先吃螃蟹'], a:0,
+     tip:'读得多，才写得好。'},
+    {tag:'选一选', q:'黛玉说，起句要像什么一样？', opts:['开门','关窗','扫地'], a:0,
+     tip:'“起句要像开门一样，先让人好奇。”'}
+  ]
+}
+];
+/* ==================================================================
+   进度存储
+   ================================================================== */
+const KEY = 'hlm_book_v1';
+let P = { stars:0, quiz:{}, game:{}, sticker:{}, read:{}, auto:true };
+try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && typeof s === 'object') P = Object.assign(P, s); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} }
+function unlocked(i){ return i === 0 || !!P.quiz[CHAPTERS[i-1].id]; }
+function syncStars(){ $('#starNum').textContent = P.stars; }
+
+/* ==================================================================
+   声音：朗读（浏览器语音）+ 音效
+   ================================================================== */
+let zhVoice = null, ac = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices() || [];
+  zhVoice = vs.find(v => /^zh[-_]CN/i.test(v.lang) && /Xiaoxiao|Xiaoyi|Huihui|Yaoyao|Kangkang|Yunxi/i.test(v.name))
+         || vs.find(v => /^zh[-_]CN/i.test(v.lang))
+         || vs.find(v => /zh/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('这个浏览器不支持朗读哦'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN'; u.rate = .85; u.pitch = 1.12; u.volume = 1;
+  if(zhVoice) u.voice = zhVoice;
+  const sp = $('#btnSpeak');
+  u.onstart = () => sp.classList.add('playing');
+  u.onend = u.onerror = () => sp.classList.remove('playing');
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){ if('speechSynthesis' in window) speechSynthesis.cancel(); $('#btnSpeak').classList.remove('playing'); }
+
+function beep(freq, dur, type, vol){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = vol || .08;
+    o.connect(g); g.connect(ac.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dur);
+    o.stop(ac.currentTime + dur + .02);
+  }catch(e){}
+}
+const sfxOk = () => { beep(784, .16, 'sine'); setTimeout(()=>beep(1047,.22,'sine'),130); };
+const sfxNo = () => { beep(320, .18, 'triangle', .06); };
+const sfxStar = () => { beep(1319, .12, 'sine', .06); setTimeout(()=>beep(1568,.16,'sine',.05),90); };
+
+/* ==================================================================
+   通用 UI
+   ================================================================== */
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('on'), 1800);
+}
+function showModal(html){ $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+
+function addStars(n, fromEl){
+  P.stars += n; save(); syncStars(); sfxStar();
+  const r = fromEl ? fromEl.getBoundingClientRect() : {left: innerWidth/2, top: innerHeight/2, width:0, height:0};
+  for(let i = 0; i < Math.min(n, 5); i++){
+    const el = document.createElement('div');
+    el.className = 'floatstar'; el.textContent = '★';
+    el.style.left = (r.left + r.width/2) + 'px';
+    el.style.top = (r.top + r.height/2) + 'px';
+    el.style.animationDelay = (i * 90) + 'ms';
+    el.style.color = '#e8b53f';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1400 + i * 90);
+  }
+}
+
+let viewStack = ['home'];
+function show(v, push){
+  ['home','read','quiz','game','book'].forEach(k => $('#view-'+k).classList.toggle('on', k === v));
+  if(push !== false) viewStack.push(v);
+  document.querySelector('.topbar').style.display = (v === 'read') ? 'flex' : 'flex';
+  window.scrollTo(0,0);
+  $('#view-'+v).scrollTop = 0;
+}
+
+/* ==================================================================
+   首页
+   ================================================================== */
+function renderHome(){
+  syncStars();
+  const g = $('#chapterGrid');
+  let html = '', lastVol = 0;
+  CHAPTERS.forEach((c, i) => {
+    const vol = c.vol || 1;
+    if(vol !== lastVol){
+      lastVol = vol;
+      html += `<div class="volead">${vol === 1 ? '卷一 · 大观园里的人（第 1–8 集）'
+        : vol === 2 ? '卷二 · 日常趣事（第 9–16 集）'
+        : '卷三 · 节庆雅趣（第 17–24 集）'}</div>`;
+    }
+    const ok = unlocked(i);
+    const done = !!P.quiz[c.id];
+    html += `<div class="cha ${ok?'':'locked'} ${done?'done':''}" data-i="${i}">
+      <div class="thumb"><img src="${c.thumb}" alt="${c.short}" loading="lazy"></div>
+      <div class="body">
+        <div class="no">第 ${c.id} 集</div>
+        <div class="nm">${c.short}</div>
+        <div class="st">${ok ? (done ? '已读完 · 可再读一遍' : `${c.scenes.length} 个画面 · 点一点会说话`) : '答完上一集就解锁'}</div>
+      </div>
+      <div class="lock"><span>🔒 还没解锁</span></div>
+    </div>`;
+  });
+  g.innerHTML = html;
+  g.querySelectorAll('.cha').forEach(el => {
+    el.addEventListener('click', () => {
+      const i = +el.dataset.i;
+      if(!unlocked(i)){ toast('先读完第 ' + (i) + ' 集，再来这里哦'); return; }
+      openChapter(i);
+    });
+  });
+  $('#btnStart').textContent = P.stars > 0 ? '接着读' : '开始阅读';
+}
+
+/* ==================================================================
+   阅读器
+   ================================================================== */
+let cur = { ch:0, page:0 };
+function openChapter(i){
+  cur = { ch:i, page:0 };
+  show('read');
+  renderPage();
+}
+function renderPage(){
+  const c = CHAPTERS[cur.ch], s = c.scenes[cur.page];
+  const img = $('#pageImg');
+  img.style.animation = 'none';
+  img.onload = () => { if(P.auto) speak(s.text); };
+  img.src = s.img; img.alt = s.title;
+  void img.offsetWidth; img.style.animation = '';
+  $('#pgNum').textContent = (cur.page + 1) + ' / ' + c.scenes.length;
+  $('#sceneTitle').textContent = `${c.title} · ${s.title}`;
+  $('#sceneText').textContent = s.text;
+  $('#tbTitle').textContent = c.title;
+  $('#tbSub').textContent = `第 ${c.id} 集 · 第 ${cur.page+1} 页`;
+
+  $('#chips').innerHTML = s.chips.map((ch, k) =>
+    `<button class="cchip" data-k="${k}"><span>♪</span>${ch.k}</button>`).join('');
+  $('#chips').querySelectorAll('.cchip').forEach(b => {
+    b.addEventListener('click', () => {
+      const ch = s.chips[+b.dataset.k];
+      showModal(`<h3>${ch.t}</h3><p>${ch.d}</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+          <button class="btn btn-ghost" onclick="speakCard('${b.dataset.k}')">听一听</button>
+          <button class="btn btn-main" style="font-size:16px;padding:12px 26px" onclick="closeModal()">好</button>
+        </div>`);
+      window.__chipsOfScene = s.chips;
+      speak(ch.t + '。' + ch.d);
+    });
+  });
+
+  $('#dots').innerHTML = c.scenes.map((_, k) => `<i class="${k===cur.page?'on':''}"></i>`).join('');
+  $('#btnPrev').style.visibility = cur.page === 0 ? 'hidden' : 'visible';
+  $('#btnNext').textContent = cur.page === c.scenes.length - 1 ? '读完啦，答题去' : '下一页';
+  P.read[c.id] = Math.max(P.read[c.id] || 0, cur.page + 1); save();
+}
+function speakCard(k){
+  const s = CHAPTERS[cur.ch].scenes[cur.page];
+  const ch = s.chips[+k];
+  if(ch) speak(ch.t + '。' + ch.d);
+}
+window.speakCard = speakCard; window.closeModal = closeModal;
+
+function nextPage(){
+  const c = CHAPTERS[cur.ch];
+  if(cur.page < c.scenes.length - 1){ cur.page++; stopSpeak(); renderPage(); }
+  else { stopSpeak(); startQuiz(); }
+}
+function prevPage(){
+  if(cur.page > 0){ cur.page--; stopSpeak(); renderPage(); }
+}
+
+/* ==================================================================
+   答题
+   ================================================================== */
+let Q = { ch:0, i:0, locked:false, right:0 };
+function startQuiz(){
+  Q = { ch:cur.ch, i:0, locked:false, right:0 };
+  show('quiz'); renderQ();
+}
+function renderQ(){
+  const c = CHAPTERS[Q.ch], q = c.quiz[Q.i];
+  $('#tbTitle').textContent = '答一答 · ' + c.short;
+  $('#tbSub').textContent = `第 ${Q.i+1} 题`;
+  $('#qProg').textContent = `第 ${Q.i+1} 题 / 共 ${c.quiz.length} 题`;
+  $('#qBar').style.width = (Q.i / c.quiz.length * 100) + '%';
+  $('#qTag').textContent = q.tag;
+  $('#qText').textContent = q.q;
+  $('#qFb').className = 'fb'; $('#qFb').innerHTML = '';
+  $('#qNextBtn').style.display = 'none';
+  $('#qNextBtn').textContent = (Q.i === c.quiz.length - 1) ? '看看星星' : '下一题';
+  Q.locked = false;
+  $('#qOpts').innerHTML = q.opts.map((o, k) =>
+    `<button class="opt" data-k="${k}"><span class="k">${'ABC'[k]}</span><span>${o}</span></button>`).join('');
+  $('#qOpts').querySelectorAll('.opt').forEach(b => {
+    b.addEventListener('click', () => answer(+b.dataset.k, b));
+  });
+}
+function answer(k, btn){
+  if(Q.locked) return;
+  const q = CHAPTERS[Q.ch].quiz[Q.i];
+  const opts = $('#qOpts').querySelectorAll('.opt');
+  if(k === q.a){
+    Q.locked = true;
+    btn.classList.add('right');
+    opts.forEach((o, i) => { if(i !== k) o.classList.add('dim'); });
+    sfxOk();
+    const replay = !!P.quiz[CHAPTERS[Q.ch].id];
+    if(!replay){ addStars(2, btn); } else { sfxStar(); }
+    $('#qFb').className = 'fb ok on';
+    $('#qFb').innerHTML = '答对啦！' + (replay ? '' : '★ +2　') + q.tip;
+    $('#qNextBtn').style.display = 'inline-flex';
+    Q.right++;
+  }else{
+    btn.classList.add('wrong'); sfxNo();
+    $('#qFb').className = 'fb no on';
+    $('#qFb').innerHTML = '再想一想哦，答错了也没关系，可以重来。';
+    setTimeout(()=>{ btn.classList.remove('wrong'); }, 700);
+  }
+}
+function nextQ(){
+  const c = CHAPTERS[Q.ch];
+  if(Q.i < c.quiz.length - 1){ Q.i++; renderQ(); }
+  else { finishQuiz(); }
+}
+function finishQuiz(){
+  const c = CHAPTERS[Q.ch];
+  const first = !P.quiz[c.id];
+  P.quiz[c.id] = true; save();
+  addStars(3);
+  const nxt = CHAPTERS[Q.ch + 1];
+  showModal(`<div class="reward">
+    <div class="big">★</div>
+    <div class="tt">答完啦，好厉害！</div>
+    <div class="st">这一集的三道题都答对了。<br>星星 +3，一共 <b class="starnum">${P.stars}</b> 颗星星。</div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-qing" onclick="closeModal();startGame()">去玩小游戏</button>
+    </div>
+    ${nxt ? `<div style="margin-top:12px;font-size:13px;color:#8a7c68">“${nxt.short}”解锁啦</div>` : ''}
+  </div>`);
+}
+/* 小游戏入口见下方 startGame() */
+
+/* ==================================================================
+   奖励：贴纸 / 徽章 / 图鉴
+   ================================================================== */
+function chapterComplete(){
+  const c = CHAPTERS[cur.ch];
+  P.game[c.id] = true; save();
+  const first = !P.sticker[c.id];
+  P.sticker[c.id] = c.sticker; save();
+  if(first) addStars(5);
+  const ch = CHARS[c.sticker];
+  const nxt = cur.ch + 1;
+  const all = Object.keys(P.sticker).length;
+  const badge = all >= CHAPTERS.length;
+  showModal(`<div class="reward">
+    <div class="big" style="color:${ch.c}">✓</div>
+    <div class="tt">第 ${c.id} 集读完啦</div>
+    <div class="st">你得到了一张人物贴纸：<b>${ch.n}</b><br>
+      星星 +5，一共 <b class="starnum">${P.stars}</b> 颗星星。</div>
+    <div style="display:flex;justify-content:center;margin:16px 0 4px">
+      <div style="width:84px;height:84px;border-radius:50%;background:${ch.c};color:#fff;display:grid;place-items:center;
+        font-family:'STKaiti','KaiTi',serif;font-size:36px;box-shadow:0 10px 20px rgba(120,90,60,.25)">${ch.g}</div>
+    </div>
+    ${badge ? `<div style="margin-top:10px;background:#fdf1d4;border:2px solid #f0dcaa;border-radius:16px;padding:10px;
+      font-size:14px;color:#8a6a2e;font-weight:700">🏅 恭喜！24 集全部读完，获得徽章“大观园小主人”。</div>` : ''}
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      ${nxt < CHAPTERS.length ? `<button class="btn btn-main" style="font-size:16px;padding:12px 26px" onclick="closeModal();openChapter(${nxt})">读第 ${nxt+1} 集</button>` : ''}
+      <button class="btn btn-ghost" onclick="closeModal();goHome()">回书目</button>
+    </div>
+  </div>`);
+  renderHome();
+}
+window.openChapter = openChapter;
+window.goHome = () => { stopSpeak(); show('home'); renderHome(); };
+
+/* ==================================================================
+   图鉴
+   ================================================================== */
+function renderGallery(){
+  const order = ['baoyu','daiyu','baochai','xifeng','laolao','xiangyun','xichun','tanchun','qingwen','xiangling','zijuan','jiamu','pinger','yuanchun','miaoyu'];
+  const owned = Object.values(P.sticker);
+  $('#gallery').innerHTML = order.map(k => {
+    const c = CHARS[k], has = owned.includes(k);
+    return `<div class="gcard ${has?'':'locked'}" data-k="${k}">
+      <div class="av" style="background:${has?c.c:'#e8ddc9'}">${has?c.g:'?'}</div>
+      <div class="nm">${has?c.n:'未认识'}</div>
+      <div class="nd">${has?'点我看介绍':'读完对应的一集解锁'}</div>
+    </div>`;
+  }).join('');
+  $('#gallery').querySelectorAll('.gcard').forEach(el => {
+    el.addEventListener('click', () => {
+      const k = el.dataset.k, c = CHARS[k];
+      if(!Object.values(P.sticker).includes(k)){ toast('读完相关的一集，就能认识啦'); return; }
+      showModal(`<h3>${c.n}</h3><p>${c.d}</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+          <button class="btn btn-ghost" onclick="speakText('${c.n}。${c.d}')">听一听</button>
+          <button class="btn btn-main" style="font-size:16px;padding:12px 26px" onclick="closeModal()">好</button>
+        </div>`);
+      speak(c.n + '。' + c.d);
+    });
+  });
+}
+window.speakText = t => speak(t);
+/* ==================================================================
+   小游戏
+   ================================================================== */
+const GAMES = {
+
+  /* 1 · 点人物听自我介绍 */
+  meet: {
+    title:'点一点，认识小朋友',
+    desc:'点一个小朋友，听他说一句话',
+    init(el, done){
+      const people = [
+        {n:'贾宝玉', c:'#c8422f', g:'宝', s:'我叫贾宝玉，这块玉是我的宝贝。你愿意做我的好朋友吗？'},
+        {n:'林黛玉', c:'#5f9c86', g:'黛', s:'我叫林黛玉，我最喜欢花了。你别笑我，我有点爱哭。'},
+        {n:'王熙凤', c:'#b8452f', g:'凤', s:'我是凤姐姐，园子里的事都归我管。饿了就来找我，管饱！'}
+      ];
+      el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:640px">
+          ${people.map((p,i)=>`<button class="gperson" data-i="${i}" style="border:3px solid ${p.c}22">
+            <span class="av" style="background:${p.c}">${p.g}</span>
+            <span class="nm">${p.n}</span>
+            <span class="hint">点我听一听</span>
+          </button>`).join('')}
+        </div>
+        <div class="gcount" id="meetCount">已认识 0 / 3 位小朋友</div>
+      </div>`;
+      let met = new Set();
+      el.querySelectorAll('.gperson').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = people[+b.dataset.i];
+          speak(p.s);
+          b.querySelector('.hint').textContent = '认得啦 ✓';
+          b.classList.add('met');
+          met.add(+b.dataset.i);
+          $('#meetCount').textContent = `已认识 ${met.size} / 3 位小朋友`;
+          if(met.size === 3) setTimeout(done, 600);
+        });
+      });
+    }
+  },
+
+  /* 2 · 拖拽玉回到宝玉手里 */
+  jade: {
+    title:'把玉送回宝玉手里',
+    desc:'用手指把玉拖到发光的圈里',
+    init(el, done){
+      el.innerHTML = `<div class="jadebox">
+        <div class="jadescene"><img src="assets/1-4-着急摔玉.webp" alt=""></div>
+        <div class="slot" id="jadeSlot"><span>放这里</span></div>
+        <div class="jtoken" id="jadeToken">玉</div>
+        <div class="jtip">按住玉，拖到虚线圈里</div>
+      </div>`;
+      const token = $('#jadeToken'), slot = $('#jadeSlot'), box = el.querySelector('.jadebox');
+      let dragging = false, ox = 0, oy = 0;
+      const setPos = (x, y) => {
+        const r = box.getBoundingClientRect();
+        token.style.left = (x - r.left) + 'px';
+        token.style.top  = (y - r.top) + 'px';
+      };
+      token.addEventListener('pointerdown', e => {
+        dragging = true; token.setPointerCapture(e.pointerId);
+        const r = token.getBoundingClientRect();
+        ox = e.clientX - r.left - r.width/2;
+        oy = e.clientY - r.top - r.height/2;
+        token.classList.add('drag');
+      });
+      token.addEventListener('pointermove', e => {
+        if(!dragging) return;
+        setPos(e.clientX - ox, e.clientY - oy);
+      });
+      token.addEventListener('pointerup', e => {
+        if(!dragging) return;
+        dragging = false; token.classList.remove('drag');
+        const t = token.getBoundingClientRect(), s = slot.getBoundingClientRect();
+        const d = Math.hypot((t.left+t.width/2)-(s.left+s.width/2), (t.top+t.height/2)-(s.top+s.height/2));
+        if(d < 90){
+          slot.classList.add('ok'); sfxOk();
+          token.style.transition = 'all .25s';
+          const r = box.getBoundingClientRect();
+          setPos(s.left + s.width/2, s.top + s.height/2);
+          token.classList.add('in');
+          slot.querySelector('span').textContent = '放好啦';
+          setTimeout(done, 700);
+        }else{
+          token.style.transition = 'all .3s';
+          token.style.left = '50%'; token.style.top = '82%';
+          token.style.transform = 'translate(-50%,-50%)';
+          setTimeout(()=>{ token.style.transition=''; token.style.transform=''; }, 320);
+          toast('再靠近一点点');
+        }
+      });
+    }
+  },
+
+  /* 3 · 找一找藏在园子里的东西 */
+  find: {
+    title:'找一找，园子里藏着什么',
+    desc:'点亮 5 处闪光的小东西',
+    init(el, done){
+      const spots = [
+        {x:14, y:62, n:'一片花瓣'},
+        {x:33, y:80, n:'一颗小石子'},
+        {x:58, y:84, n:'一根草梗'},
+        {x:84, y:66, n:'一只小瓢虫'},
+        {x:49, y:36, n:'一段柳枝'}
+      ];
+      el.innerHTML = `<div class="findwrap">
+        <img src="assets/3-1-进园看新鲜.webp" alt="">
+        ${spots.map((s,i)=>`<button class="spark" data-i="${i}" style="left:${s.x}%;top:${s.y}%"><i></i></button>`).join('')}
+        <div class="ptip2" id="findTip">已找到 0 / 5</div>
+      </div>`;
+      let found = 0;
+      el.querySelectorAll('.spark').forEach(b => {
+        b.addEventListener('click', () => {
+          if(b.classList.contains('got')) return;
+          b.classList.add('got');
+          const s = spots[+b.dataset.i];
+          found++;
+          sfxStar();
+          $('#findTip').textContent = `已找到 ${found} / 5`;
+          toast('找到啦：' + s.n);
+          speak('找到啦，' + s.n);
+          if(found === 5) setTimeout(done, 700);
+        });
+      });
+    }
+  },
+
+  /* 4 · 给芍药花涂色 */
+  color: {
+    title:'给芍药花涂上颜色',
+    desc:'选一个颜色，点一点花瓣',
+    init(el, done){
+      const colors = ['#e889a1','#f3b2c3','#c8422f','#d9a441','#8fbfa4','#9d7fa8'];
+      const petals = [];
+      for(let i = 0; i < 8; i++){
+        const a = i * 45;
+        petals.push(`<ellipse class="pt" cx="150" cy="78" rx="34" ry="52" transform="rotate(${a} 150 130)"/>`);
+      }
+      el.innerHTML = `<div class="colorwrap">
+        <svg viewBox="0 0 300 300" class="flower">
+          ${petals.join('')}
+          <circle cx="150" cy="130" r="30" fill="#f9e6b8" stroke="#e3c273" stroke-width="3"/>
+          <path d="M150 175 L150 265" stroke="#8fae87" stroke-width="7" stroke-linecap="round"/>
+          <path d="M150 225 q-46 -8 -58 -40 q40 -6 58 40" fill="#a9c7a0" stroke="#8fae87" stroke-width="3"/>
+          <path d="M150 240 q46 -8 58 -40 q-40 -6 -58 40" fill="#a9c7a0" stroke="#8fae87" stroke-width="3"/>
+        </svg>
+        <div class="palette">
+          ${colors.map(c=>`<button class="sw" data-c="${c}" style="background:${c}"></button>`).join('')}
+        </div>
+        <div class="gtip2">涂好 6 片花瓣就完成啦</div>
+      </div>`;
+      let cur2 = colors[1], n = 0;
+      el.querySelectorAll('.sw').forEach(b => {
+        b.addEventListener('click', () => {
+          el.querySelectorAll('.sw').forEach(x => x.classList.remove('on'));
+          b.classList.add('on'); cur2 = b.dataset.c;
+        });
+      });
+      el.querySelector('.sw:nth-child(2)').classList.add('on');
+      el.querySelectorAll('.pt').forEach(p => {
+        p.addEventListener('click', () => {
+          if(p.dataset.done) return;
+          p.dataset.done = 1;
+          p.setAttribute('fill', cur2);
+          n++; beep(660 + n * 40, .1, 'sine', .05);
+          if(n >= 6) setTimeout(done, 500);
+        });
+      });
+    }
+  },
+
+  /* 5 · 猜灯谜 */
+  riddle: {
+    title:'猜灯谜',
+    desc:'一盏灯一个谜，猜对就点亮',
+    init(el, done){
+      const list = [
+        {q:'有头没有颈，身上冷冰冰，有翅不能飞，无脚也能行。', o:['鹅','小鱼','小马'], a:0},
+        {q:'小小红坛子，装满红饺子，吃掉红饺子，吐出白珠子。', o:['橘子','小灯笼','苹果'], a:0},
+        {q:'一个小孩生得俏，头上戴顶红缨帽，衣裳穿了七八件，全身都是珍珠宝。', o:['玉米','桃子','糖葫芦'], a:0}
+      ];
+      let i = 0;
+      function draw(){
+        const r = list[i];
+        el.innerHTML = `<div class="ridwrap">
+          <div class="lantern">🏮</div>
+          <div class="ridno">第 ${i+1} 盏灯 / 共 3 盏</div>
+          <div class="ridq">${r.q}</div>
+          <div class="ridopts">${r.o.map((t,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABC'[k]}</span><span>${t}</span></button>`).join('')}</div>
+        </div>`;
+        el.querySelectorAll('.opt').forEach(b => {
+          b.addEventListener('click', () => {
+            if(+b.dataset.k === r.a){
+              b.classList.add('right'); sfxOk();
+              setTimeout(()=>{ i++; if(i >= list.length) done(); else draw(); }, 620);
+            }else{
+              b.classList.add('wrong'); sfxNo();
+              setTimeout(()=>b.classList.remove('wrong'), 600);
+            }
+          });
+        });
+      }
+      draw();
+    }
+  },
+
+  /* 6 · 连线：人物 — 他说的话 */
+  link: {
+    title:'连一连，谁说了什么',
+    desc:'先点左边的人，再点右边的话',
+    init(el, done){
+      const left = [{n:'林黛玉', c:'#5f9c86'}, {n:'史湘云', c:'#d4573f'}, {n:'贾宝玉', c:'#c8422f'}];
+      const right = [
+        {t:'“花谢花飞花满天。”', a:0},
+        {t:'“我要写大雁飞过池塘！”', a:1},
+        {t:'“写得太美啦！”', a:2}
+      ];
+      el.innerHTML = `<div class="linkwrap">
+        <svg class="linkline" id="linkLine"></svg>
+        <div class="lcol">${left.map((l,i)=>`<button class="litem" data-i="${i}" style="--c:${l.c}">${l.n}</button>`).join('')}</div>
+        <div class="rcol">${right.map((r,i)=>`<button class="ritem" data-i="${i}" data-a="${r.a}">${r.t}</button>`).join('')}</div>
+      </div>`;
+      let sel = null, okCount = 0;
+      const svg = $('#linkLine');
+      el.querySelectorAll('.litem').forEach(b => {
+        b.addEventListener('click', () => {
+          el.querySelectorAll('.litem').forEach(x => x.classList.remove('on'));
+          b.classList.add('on'); sel = b;
+        });
+      });
+      el.querySelectorAll('.ritem').forEach(b => {
+        b.addEventListener('click', () => {
+          if(!sel){ toast('先点左边的小朋友'); return; }
+          if(b.dataset.done) return;
+          if(+sel.dataset.i === +b.dataset.a){
+            svg.insertAdjacentHTML('beforeend', line(sel, b, sel.style.getPropertyValue('--c') || '#c8422f'));
+            b.classList.add('right'); sel.classList.add('right'); sel.classList.remove('on');
+            sfxOk(); okCount++; sel = null;
+            if(okCount === 3) setTimeout(done, 600);
+          }else{
+            b.classList.add('wrong'); sfxNo();
+            setTimeout(()=>b.classList.remove('wrong'), 600);
+          }
+        });
+      });
+      function line(a, b, color){
+        const wr = el.getBoundingClientRect();
+        const ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+        const x1 = ar.right - wr.left, y1 = ar.top + ar.height/2 - wr.top;
+        const x2 = br.left - wr.left, y2 = br.top + br.height/2 - wr.top;
+        return `<path d="M${x1} ${y1} C${x1+40} ${y1}, ${x2-40} ${y2}, ${x2} ${y2}"
+          stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+      }
+    }
+  },
+
+  /* 7 · 拼图：拼出大观园地图 */
+  puzzle: {
+    title:'拼一拼，大观园地图',
+    desc:'点两块交换位置，把地图拼回来',
+    init(el, done){
+      const N = 3;
+      let order = [...Array(N*N).keys()];
+      do { order.sort(()=>Math.random()-.5); } while(order.every((v,i)=>v===i));
+      let first = null, moves = 0;
+      el.innerHTML = `<div class="puzzlewrap">
+        <div class="puzgrid" id="puzGrid"></div>
+        <div class="gtip2">点两块就交换，不用急</div>
+      </div>`;
+      const grid = $('#puzGrid');
+      function paint(){
+        grid.innerHTML = order.map((v,pos) =>
+          `<div class="puzcell" data-pos="${pos}" style="background-image:url('assets/02-大观园地图.webp');
+            background-size:${N*100}% ${N*100}%;
+            background-position:${(v%N)/(N-1)*100}% ${Math.floor(v/N)/(N-1)*100}%"></div>`).join('');
+        grid.querySelectorAll('.puzcell').forEach(c => {
+          c.addEventListener('click', () => {
+            const pos = +c.dataset.pos;
+            if(first === null){ first = pos; c.classList.add('sel'); return; }
+            if(first === pos){ first = null; c.classList.remove('sel'); return; }
+            [order[first], order[pos]] = [order[pos], order[first]];
+            first = null; moves++; beep(520, .08, 'triangle', .05);
+            paint();
+            if(order.every((v,i)=>v===i)){ sfxOk(); toast('拼好啦！'); setTimeout(done, 700); }
+          });
+        });
+      }
+      paint();
+    }
+  },
+
+  /* 8 · 接花瓣 */
+  petal: {
+    title:'接住飘落的花瓣',
+    desc:'点花瓣，收集 12 片',
+    init(el, done){
+      el.innerHTML = `<div class="petalwrap">
+        <img src="assets/8-1-花瓣落下.webp" alt="">
+        <div class="ptip2" id="ptip2">已收集 0 / 12</div>
+      </div>`;
+      const wrap = el.querySelector('.petalwrap');
+      let got = 0, timer = null;
+      const spawn = () => {
+        if(!document.body.contains(wrap)) return;
+        const p = document.createElement('div');
+        p.className = 'fallpetal';
+        p.style.left = (5 + Math.random() * 88) + '%';
+        p.style.animationDuration = (3.4 + Math.random() * 2.2) + 's';
+        p.style.transform = `scale(${.7 + Math.random() * .6})`;
+        p.addEventListener('pointerdown', ev => {
+          ev.stopPropagation();
+          if(p.dataset.got) return;
+          p.dataset.got = 1; got++; sfxStar();
+          p.classList.add('picked');
+          $('#ptip2').textContent = `已收集 ${got} / 12`;
+          setTimeout(()=>p.remove(), 260);
+          if(got >= 12){ clearInterval(timer); setTimeout(done, 600); }
+        });
+        wrap.appendChild(p);
+        setTimeout(()=>{ if(p.parentNode) p.remove(); }, 6200);
+      };
+      timer = setInterval(spawn, 420);
+      for(let i = 0; i < 4; i++) setTimeout(spawn, i * 120);
+      el.__cleanup = () => clearInterval(timer);
+    }
+  },
+
+  /* ================ 卷二小游戏 ================ */
+
+  /* 9 · 撕扇子 */
+  tear: {
+    title:'撕一撕，逗宝玉开心',
+    desc:'点一点扇子，撕满 5 下',
+    init(el, done){
+      el.innerHTML = `<div class="tearwrap">
+        <img src="assets/9-2-晴雯逗乐.webp" alt="">
+        <div class="fan" id="fanBox"><span class="fanc">扇</span></div>
+        <div class="ptip2" id="tearTip">还没撕 0 / 5</div>
+        <div class="tearbot">点一点扇子，帮晴雯把闷气撕开</div>
+      </div>`;
+      const fan = $('#fanBox'), wrap = el.querySelector('.tearwrap');
+      let n = 0;
+      fan.addEventListener('click', () => {
+        if(n >= 5) return;
+        n++;
+        beep(620 + n * 70, .08, 'sawtooth', .04);
+        fan.style.setProperty('--crack', (n * 5) + 'px');
+        fan.style.transform = `rotate(${Math.random() * 8 - 4}deg) scale(${1 - n * .02})`;
+        $('#tearTip').textContent = `撕了 ${n} / 5`;
+        for(let i = 0; i < 3; i++) frag();
+        if(n >= 5){
+          fan.classList.add('torn');
+          setTimeout(done, 700);
+        }
+      });
+      function frag(){
+        const f = document.createElement('div');
+        f.className = 'frag';
+        f.style.left = (38 + Math.random() * 24) + '%';
+        f.style.top  = (34 + Math.random() * 26) + '%';
+        f.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+        f.style.setProperty('--rot', (Math.random() * 240 - 120) + 'deg');
+        wrap.appendChild(f);
+        setTimeout(()=>f.remove(), 1200);
+      }
+    }
+  },
+
+  /* 10 · 诗句补字 */
+  fill: {
+    title:'帮香菱把诗句补完整',
+    desc:'点选正确的字，填进空格里',
+    init(el, done){
+      const list = [
+        {a:'花谢花', b:'花满天', ans:'飞', opts:['飞','跑','跳']},
+        {a:'大雁飞过池', b:'。', ans:'塘', opts:['塘','坑','山']},
+        {a:'明年春', b:'，我们再来看你。', ans:'天', opts:['天','夜','月']}
+      ];
+      let i = 0;
+      function draw(){
+        const q = list[i];
+        el.innerHTML = `<div class="fillwrap">
+          <div class="fillno">第 ${i+1} 句 / 共 ${list.length} 句</div>
+          <div class="poemline"><span>${q.a}</span><span class="blank" id="blank">?</span><span>${q.b}</span></div>
+          <div class="fopts">${q.opts.map(o=>`<button class="fbtn" data-v="${o}">${o}</button>`).join('')}</div>
+          <div class="gtip2">哪个字放进去，诗就顺了？</div>
+        </div>`;
+        el.querySelectorAll('.fbtn').forEach(b => {
+          b.addEventListener('click', () => {
+            if(b.dataset.v === q.ans){
+              b.classList.add('right');
+              const bl = $('#blank');
+              bl.textContent = q.ans; bl.classList.add('got');
+              sfxOk();
+              setTimeout(()=>{ i++; if(i >= list.length) done(); else draw(); }, 750);
+            }else{
+              b.classList.add('wrong'); sfxNo();
+              setTimeout(()=>b.classList.remove('wrong'), 600);
+            }
+          });
+        });
+      }
+      draw();
+    }
+  },
+
+  /* 11 · 找一找（可配置） */
+  gfind: {
+    title:'找一找，炉边藏着什么',
+    desc:'点亮 5 处闪光的小东西',
+    init(el, done, cfg){
+      cfg = cfg || {img:'assets/11-2-生火烤肉.webp', spots:[]};
+      el.innerHTML = `<div class="findwrap">
+        <img src="${cfg.img}" alt="">
+        ${cfg.spots.map((s,i)=>`<button class="spark" data-i="${i}" style="left:${s.x}%;top:${s.y}%"><i></i></button>`).join('')}
+        <div class="ptip2" id="findTip2">已找到 0 / ${cfg.spots.length}</div>
+      </div>`;
+      let found = 0;
+      el.querySelectorAll('.spark').forEach(b => {
+        b.addEventListener('click', () => {
+          if(b.classList.contains('got')) return;
+          b.classList.add('got');
+          found++; sfxStar();
+          $('#findTip2').textContent = `已找到 ${found} / ${cfg.spots.length}`;
+          const s = cfg.spots[+b.dataset.i];
+          toast('找到啦：' + s.n);
+          speak('找到啦，' + s.n);
+          if(found === cfg.spots.length) setTimeout(done, 700);
+        });
+      });
+    }
+  },
+
+  /* 12 · 点人物听台词（可配置） */
+  gmeet: {
+    title:'听一听，他们在说什么',
+    desc:'点一个小朋友，听他说一句话',
+    init(el, done, cfg){
+      const people = (cfg && cfg.people) || [];
+      el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%">
+        <div style="display:grid;grid-template-columns:repeat(${Math.min(people.length,3)},1fr);gap:12px;width:100%;max-width:680px">
+          ${people.map((p,i)=>`<button class="gperson" data-i="${i}" style="border:3px solid ${p.c}33">
+            <span class="av" style="background:${p.c}">${p.g}</span>
+            <span class="nm">${p.n}</span>
+            <span class="hint">点我听一听</span>
+          </button>`).join('')}
+        </div>
+        <div class="gcount" id="meetCount2">已听 0 / ${people.length} 句话</div>
+      </div>`;
+      let heard = new Set();
+      el.querySelectorAll('.gperson').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = people[+b.dataset.i];
+          speak(p.s);
+          b.querySelector('.hint').textContent = '听过啦 ✓';
+          b.classList.add('met');
+          heard.add(+b.dataset.i);
+          $('#meetCount2').textContent = `已听 ${heard.size} / ${people.length} 句话`;
+          if(heard.size === people.length) setTimeout(done, 600);
+        });
+      });
+    }
+  },
+
+  /* 13 · 猜谜（可配置） */
+  griddle: {
+    title:'猜一猜，贾母的谜语',
+    desc:'一盏灯一个谜，猜对就点亮',
+    init(el, done, cfg){
+      const list = (cfg && cfg.list) || [];
+      const icon = (cfg && cfg.icon) || '🏮';
+      let i = 0;
+      function draw(){
+        const r = list[i];
+        el.innerHTML = `<div class="ridwrap">
+          <div class="lantern">${icon}</div>
+          <div class="ridno">第 ${i+1} 盏灯 / 共 ${list.length} 盏</div>
+          <div class="ridq">${r.q}</div>
+          <div class="ridopts">${r.o.map((t,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABC'[k]}</span><span>${t}</span></button>`).join('')}</div>
+        </div>`;
+        el.querySelectorAll('.opt').forEach(b => {
+          b.addEventListener('click', () => {
+            if(+b.dataset.k === r.a){
+              b.classList.add('right'); sfxOk();
+              setTimeout(()=>{ i++; if(i >= list.length) done(); else draw(); }, 620);
+            }else{
+              b.classList.add('wrong'); sfxNo();
+              setTimeout(()=>b.classList.remove('wrong'), 600);
+            }
+          });
+        });
+      }
+      draw();
+    }
+  },
+
+  /* 14 · 连线（可配置） */
+  glink: {
+    title:'连一连，谁做了什么',
+    desc:'先点左边的人，再点右边的事',
+    init(el, done, cfg){
+      cfg = cfg || {left:[], right:[]};
+      const left = cfg.left, right = cfg.right;
+      el.innerHTML = `<div class="linkwrap">
+        <svg class="linkline" id="linkLine2"></svg>
+        <div class="lcol">${left.map((l,i)=>`<button class="litem" data-i="${i}" style="--c:${l.c}">${l.n}</button>`).join('')}</div>
+        <div class="rcol">${right.map((r,i)=>`<button class="ritem" data-i="${i}" data-a="${r.a}">${r.t}</button>`).join('')}</div>
+      </div>`;
+      let sel = null, okCount = 0;
+      const svg = $('#linkLine2');
+      el.querySelectorAll('.litem').forEach(b => {
+        b.addEventListener('click', () => {
+          el.querySelectorAll('.litem').forEach(x => x.classList.remove('on'));
+          b.classList.add('on'); sel = b;
+        });
+      });
+      el.querySelectorAll('.ritem').forEach(b => {
+        b.addEventListener('click', () => {
+          if(!sel){ toast('先点左边的小朋友'); return; }
+          if(+sel.dataset.i === +b.dataset.a){
+            const wr = el.getBoundingClientRect();
+            const ar = sel.getBoundingClientRect(), br = b.getBoundingClientRect();
+            const x1 = ar.right - wr.left, y1 = ar.top + ar.height/2 - wr.top;
+            const x2 = br.left - wr.left, y2 = br.top + br.height/2 - wr.top;
+            const col = sel.style.getPropertyValue('--c') || '#c8422f';
+            svg.insertAdjacentHTML('beforeend', `<path d="M${x1} ${y1} C${x1+40} ${y1}, ${x2-40} ${y2}, ${x2} ${y2}"
+              stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`);
+            b.classList.add('right'); sel.classList.add('right'); sel.classList.remove('on');
+            sfxOk(); okCount++; sel = null;
+            if(okCount === right.length) setTimeout(done, 600);
+          }else{
+            b.classList.add('wrong'); sfxNo();
+            setTimeout(()=>b.classList.remove('wrong'), 600);
+          }
+        });
+      });
+    }
+  },
+
+  /* 15 · 拆礼物 */
+  gift: {
+    title:'拆礼物，说祝福',
+    desc:'点开每一个礼物盒',
+    init(el, done){
+      const gifts = [
+        {c:'#c8422f', t:'一支新毛笔'},
+        {c:'#5c9a80', t:'一盒小点心'},
+        {c:'#c99a3e', t:'一把小团扇'},
+        {c:'#8f7fb8', t:'一只小瓷瓶'},
+        {c:'#d4573f', t:'一册小画书'},
+        {c:'#7fae9f', t:'一串小香囊'}
+      ];
+      el.innerHTML = `<div class="giftwrap">
+        <div class="gillgrid">${gifts.map((g,i)=>`<button class="gbox" data-i="${i}" style="--c:${g.c}">
+          <span class="lid">🎀</span><span class="gnm">礼物 ${i+1}</span></button>`).join('')}</div>
+        <div class="gtip2" id="giftTip">还没拆 0 / ${gifts.length}</div>
+      </div>`;
+      let n = 0;
+      el.querySelectorAll('.gbox').forEach(b => {
+        b.addEventListener('click', () => {
+          if(b.classList.contains('open')) return;
+          b.classList.add('open');
+          const g = gifts[+b.dataset.i];
+          b.querySelector('.lid').textContent = '✨';
+          b.querySelector('.gnm').textContent = g.t;
+          n++; sfxStar();
+          speak('礼物里是' + g.t);
+          $('#giftTip').textContent = `还没拆 ${gifts.length - n} 个`;
+          if(n === gifts.length){ $('#giftTip').textContent = '全都拆开啦！'; setTimeout(done, 700); }
+        });
+      });
+    }
+  },
+
+  /* 16 · 拼图（可配置） */
+  gpuzzle: {
+    title:'拼一拼，把画面拼回来',
+    desc:'点两块交换位置，不用急',
+    init(el, done, cfg){
+      const img = (cfg && cfg.img) || 'assets/16-3-井井有条.webp';
+      const N = 3;
+      let order = [...Array(N*N).keys()];
+      do { order.sort(()=>Math.random()-.5); } while(order.every((v,i)=>v===i));
+      let first = null;
+      el.innerHTML = `<div class="puzzlewrap">
+        <div class="puzgrid" id="puzGrid2"></div>
+        <div class="gtip2">点两块就交换</div>
+      </div>`;
+      const grid = $('#puzGrid2');
+      function paint(){
+        grid.innerHTML = order.map((v,pos) =>
+          `<div class="puzcell" data-pos="${pos}" style="background-image:url('${img}');
+            background-size:${N*100}% ${N*100}%;
+            background-position:${(v%N)/(N-1)*100}% ${Math.floor(v/N)/(N-1)*100}%"></div>`).join('');
+        grid.querySelectorAll('.puzcell').forEach(c => {
+          c.addEventListener('click', () => {
+            const pos = +c.dataset.pos;
+            if(first === null){ first = pos; c.classList.add('sel'); return; }
+            if(first === pos){ first = null; c.classList.remove('sel'); return; }
+            [order[first], order[pos]] = [order[pos], order[first]];
+            first = null; beep(520, .08, 'triangle', .05);
+            paint();
+            if(order.every((v,i)=>v===i)){ sfxOk(); toast('拼好啦！'); setTimeout(done, 700); }
+          });
+        });
+      }
+      paint();
+    }
+  },
+
+  /* ================ 卷三小游戏 ================ */
+
+  /* 17 · 点亮满园彩灯 */
+  lightup: {
+    title:'点亮满园的灯笼',
+    desc:'点一点，把 6 盏小灯笼都点亮',
+    init(el, done){
+      const pos = [[13,13],[27,12],[41,13],[55,12],[69,13],[83,12]];
+      el.innerHTML = `<div class="lightwrap">
+        <img src="assets/17-1-园子打扮.webp" alt="">
+        ${pos.map((p,i)=>`<button class="lamp" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%"><i></i></button>`).join('')}
+        <div class="ptip2" id="lightTip">已点亮 0 / 6</div>
+        <div class="tearbot">点一点灯笼，把园子照亮</div>
+      </div>`;
+      let n = 0;
+      el.querySelectorAll('.lamp').forEach(b => {
+        b.addEventListener('click', () => {
+          if(b.classList.contains('on')) return;
+          b.classList.add('on'); n++; sfxStar();
+          $('#lightTip').textContent = `已点亮 ${n} / 6`;
+          if(n === 6){ toast('满园都亮啦！'); setTimeout(done, 700); }
+        });
+      });
+    }
+  },
+
+  /* 19 · 点开梅花 */
+  bloom: {
+    title:'点一点，让梅花开',
+    desc:'把 8 个花苞都点开',
+    init(el, done){
+      const xs = [15,25,35,45,55,65,75,85];
+      const buds = xs.map((x,i) => [x, 63 - (x - 15) * 0.12 + (i % 2 ? -4 : 4)]);
+      el.innerHTML = `<div class="bloomwrap">
+        <div class="bloomlab">惜春的画本 · 一枝红梅</div>
+        <div class="branch"></div>
+        <div class="branch b2"></div>
+        ${buds.map((p,i)=>`<button class="bud" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%"><i></i></button>`).join('')}
+        <div class="ptip2" id="bloomTip">已开花 0 / 8</div>
+        <div class="tearbot">点一点花苞，让红梅开在枝上</div>
+      </div>`;
+      let n = 0;
+      el.querySelectorAll('.bud').forEach(b => {
+        b.addEventListener('click', () => {
+          if(b.classList.contains('on')) return;
+          b.classList.add('on'); n++; beep(880 + n * 40, .1, 'sine', .05);
+          $('#bloomTip').textContent = `已开花 ${n} / 8`;
+          if(n === 8){ toast('红梅开满枝头！'); setTimeout(done, 700); }
+        });
+      });
+    }
+  },
+
+  /* 20 · 斟茶 */
+  tea: {
+    title:'给客人斟茶',
+    desc:'点茶壶 3 下，把三只小杯斟满',
+    init(el, done){
+      el.innerHTML = `<div class="teawrap">
+        <img src="assets/20-2-泡香茶.webp" alt="">
+        <div class="teastage">
+          <button class="kettle" id="kettleBtn" aria-label="茶壶">
+            <span class="handle"></span><span class="lid"></span><span class="body"></span><span class="spout"></span>
+          </button>
+          <div class="cups">${[0,1,2].map(i=>`<div class="cup" data-i="${i}"><i></i></div>`).join('')}</div>
+        </div>
+        <div class="ptip2" id="teaTip">已斟 0 / 3 杯</div>
+        <div class="tearbot">点一点茶壶，一杯一杯慢慢斟</div>
+      </div>`;
+      let n = 0;
+      $('#kettleBtn').addEventListener('click', () => {
+        if(n >= 3) return;
+        const cup = el.querySelector(`.cup[data-i="${n}"]`);
+        cup.classList.add('full'); n++;
+        beep(520 + n * 90, .16, 'sine', .06);
+        $('#teaTip').textContent = `已斟 ${n} / 3 杯`;
+        if(n === 3){ toast('三杯热茶，请慢用～'); setTimeout(done, 800); }
+      });
+    }
+  },
+
+  /* 22 · 送风筝上天 */
+  kite: {
+    title:'把风筝送上天',
+    desc:'连点 10 下，看风筝越飞越高',
+    init(el, done){
+      el.innerHTML = `<div class="kitewrap">
+        <img src="assets/22-3-风筝高飞.webp" alt="">
+        <button class="kite" id="kiteBtn"><span class="ksail"></span><span class="ktail"></span></button>
+        <div class="ptip2" id="kiteTip">高度 0 / 10</div>
+        <div class="tearbot">点一点风筝，一松一紧把它送上去</div>
+      </div>`;
+      const k = $('#kiteBtn');
+      let h = 0;
+      k.addEventListener('click', () => {
+        if(h >= 10) return;
+        h++;
+        k.style.bottom = Math.min(12 + h * 7, 80) + '%';
+        k.style.transform = `translateX(-50%) rotate(${h % 2 ? 10 : -10}deg)`;
+        beep(420 + h * 60, .09, 'triangle', .05);
+        $('#kiteTip').textContent = `高度 ${h} / 10`;
+        if(h === 10){ toast('飞得比屋脊还高！'); setTimeout(done, 800); }
+      });
+    }
+  },
+
+  /* 23 · 剥螃蟹 */
+  crab: {
+    title:'剥一只大螃蟹',
+    desc:'点 5 下，把蟹壳剥开',
+    init(el, done){
+      el.innerHTML = `<div class="crabwrap">
+        <img src="assets/23-2-剥螃蟹.webp" alt="">
+        <div class="crabcard" id="crabBox">
+          <svg class="crabsvg" viewBox="0 0 260 180">
+            <ellipse cx="130" cy="146" rx="106" ry="24" fill="#f7f0e3" stroke="#e2d2b8" stroke-width="3"/>
+            <g stroke="#f6d3b0" stroke-width="4" fill="#d4522f" stroke-linejoin="round">
+              <path d="M72 84 C44 76 24 54 38 38 C50 24 70 34 76 52 C80 64 80 74 74 82 Z"/>
+              <path d="M188 84 C216 76 236 54 222 38 C210 24 190 34 184 52 C180 64 180 74 186 82 Z"/>
+            </g>
+            <g stroke="#c8452c" stroke-width="9" stroke-linecap="round">
+              <path d="M92 106 L60 118"/><path d="M96 122 L74 140"/><path d="M104 132 L88 150"/>
+              <path d="M168 106 L200 118"/><path d="M164 122 L186 140"/><path d="M156 132 L172 150"/>
+            </g>
+            <ellipse cx="130" cy="94" rx="60" ry="42" fill="#d9542f" stroke="#f6d3b0" stroke-width="4"/>
+            <path d="M78 82 Q130 98 182 82" stroke="#b8452a" stroke-width="3" fill="none" opacity=".55"/>
+            <g fill="#fff7ea"><circle cx="111" cy="74" r="8"/><circle cx="149" cy="74" r="8"/></g>
+            <g fill="#3a1710"><circle cx="112" cy="75" r="3.6"/><circle cx="150" cy="75" r="3.6"/></g>
+            <path d="M119 92 q11 9 22 0" stroke="#7c2a18" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+          <svg class="cracklayer" id="crackLayer" viewBox="0 0 260 180"></svg>
+          <div class="yolk">蟹黄</div>
+        </div>
+        <div class="ptip2" id="crabTip">还没剥 0 / 5</div>
+        <div class="tearbot">点一点螃蟹，一点一点剥开</div>
+      </div>`;
+      const c = $('#crabBox');
+      const clay = $('#crackLayer');
+      const cracks = [
+        [118,54,104,86],[150,56,162,88],[92,96,132,114],[140,72,176,98],[112,114,150,122]
+      ];
+      let n = 0;
+      c.addEventListener('click', () => {
+        if(n >= 5) return;
+        const k = cracks[n];
+        clay.insertAdjacentHTML('beforeend', `<line x1="${k[0]}" y1="${k[1]}" x2="${k[2]}" y2="${k[3]}"/>`);
+        n++;
+        beep(300 + n * 80, .1, 'square', .04);
+        c.style.transform = `translate(-50%,-50%) rotate(${n % 2 ? 2.5 : -2.5}deg) scale(${1 - n * .015})`;
+        $('#crabTip').textContent = `剥了 ${n} / 5`;
+        if(n >= 5){ c.classList.add('done'); setTimeout(done, 700); }
+      });
+    }
+  },
+
+  /* 24 · 把诗句排好队 */
+  order: {
+    title:'把诗句排好队',
+    desc:'按 1 → 2 → 3 的顺序点诗句',
+    init(el, done, cfg){
+      const lines = (cfg && cfg.lines) || ['春风吹来花满枝','我们提笔写小诗','一字一句都用心'];
+      const cards = lines.map((t,i)=>({t, i})).sort(()=>Math.random()-.5);
+      el.innerHTML = `<div class="ordwrap">
+        <div class="ordhead">哪一句在最前面？按顺序点一点</div>
+        <div class="ordcards">${cards.map((c,k)=>`<button class="ocard" data-i="${c.i}" data-k="${k}">${c.t}</button>`).join('')}</div>
+        <div class="gtip2" id="ordTip">已排 0 / ${lines.length} 句</div>
+      </div>`;
+      let next = 0;
+      el.querySelectorAll('.ocard').forEach(b => {
+        b.addEventListener('click', () => {
+          if(b.classList.contains('done')) return;
+          if(+b.dataset.i === next){
+            b.classList.add('done');
+            b.insertAdjacentHTML('afterbegin', `<span class="num">${next+1}</span>`);
+            next++; sfxOk();
+            $('#ordTip').textContent = `已排 ${next} / ${lines.length} 句`;
+            if(next === lines.length){ toast('一首小诗排好啦！'); setTimeout(done, 800); }
+          }else{
+            b.classList.add('wrong'); sfxNo();
+            setTimeout(()=>b.classList.remove('wrong'), 550);
+          }
+        });
+      });
+    }
+  }
+};
+
+function startGame(){
+  stopSpeak();
+  const c = CHAPTERS[cur.ch];
+  const g = GAMES[c.game] || GAMES.meet;
+  show('game');
+  $('#gTitle').textContent = g.title;
+  $('#gDesc').textContent = g.desc;
+  const st = $('#gStage');
+  if(st.__cleanup){ st.__cleanup(); st.__cleanup = null; }
+  st.innerHTML = '';
+  g.init(st, () => chapterComplete(), c.gcfg || null);
+}
+
+/* ==================================================================
+   事件绑定 & 启动
+   ================================================================== */
+$('#btnStart').addEventListener('click', () => {
+  let i = CHAPTERS.findIndex((c, k) => unlocked(k) && !P.quiz[c.id]);
+  if(i < 0) i = 0;
+  openChapter(i);
+});
+$('#btnPrev').addEventListener('click', prevPage);
+$('#btnNext').addEventListener('click', nextPage);
+$('#btnSpeak').addEventListener('click', () => {
+  if('speechSynthesis' in window && speechSynthesis.speaking){ stopSpeak(); return; }
+  speak(CHAPTERS[cur.ch].scenes[cur.page].text);
+});
+$('#qNextBtn').addEventListener('click', nextQ);
+$('#gSkip').addEventListener('click', () => chapterComplete());
+$('#btnBack').addEventListener('click', () => {
+  stopSpeak();
+  if(viewStack.length > 1){ viewStack.pop(); const prev = viewStack[viewStack.length-1] || 'home'; show(prev === 'read' ? 'read' : 'home', false); if(prev !== 'read'){ renderHome(); } }
+  else { show('home', false); renderHome(); }
+});
+$('#btnBook').addEventListener('click', () => { stopSpeak(); show('book'); renderGallery(); });
+
+document.addEventListener('keydown', e => {
+  const v = ['home','read','quiz','game','book'].find(k => $('#view-'+k).classList.contains('on'));
+  if(v === 'read'){
+    if(e.key === 'ArrowRight') nextPage();
+    if(e.key === 'ArrowLeft') prevPage();
+  }
+  if(e.key === 'Escape') closeModal();
+});
+
+/* 首次进入：欢迎语 */
+window.addEventListener('load', () => {
+  renderHome();
+  syncStars();
+  if(!P.stars && !localStorage.getItem('hlm_seen')){
+    try{ localStorage.setItem('hlm_seen','1'); }catch(e){}
+    setTimeout(()=>toast('点一点画面下面的小圆片，会读给你听哦'), 900);
+  }
+});
+</script>
+<style>
+/* ===== 小游戏专用 ===== */
+.gcount{font-size:14px;color:var(--ink2);font-weight:700}
+.gtip2{font-size:13px;color:var(--ink2);font-weight:700}
+.gperson{background:#fff;border:3px solid #eee3d0;border-radius:22px;padding:24px 12px 20px;display:flex;
+  flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-family:inherit;transition:all .18s}
+.gperson:active{transform:scale(.97)}
+.gperson .av{width:72px;height:72px;border-radius:50%;color:#fff;display:grid;place-items:center;
+  font-family:"STKaiti","KaiTi",serif;font-size:32px;font-weight:800}
+.gperson .nm{font-weight:800;font-size:18px;color:var(--ink)}
+.gperson .hint{font-size:13px;color:var(--ink2)}
+.gperson.met{background:#f4faf6;border-color:#cfe8db;box-shadow:inset 0 0 0 2px #e5f4ec}
+
+/* 拖玉 */
+.jadebox{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.jadescene{position:absolute;inset:0;border-radius:18px;overflow:hidden}
+.jadescene img{width:100%;height:100%;object-fit:cover;opacity:.95}
+.slot{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;
+  border:4px dashed #e8b53f;background:rgba(255,250,232,.62);display:grid;place-items:center;
+  color:#a9762a;font-weight:800;font-size:14px;animation:breathe 2s infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(232,181,63,.35)}50%{box-shadow:0 0 0 18px rgba(232,181,63,0)}}
+.slot.ok{border-style:solid;border-color:#5c9a80;background:rgba(233,247,240,.85);color:#2f6b52;animation:none}
+.jtoken{position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffffff,#e7eef0 60%,#cfdadd);
+  color:#5a6b6e;font-family:"STKaiti","KaiTi",serif;font-size:28px;font-weight:800;display:grid;place-items:center;
+  box-shadow:0 10px 22px rgba(80,110,120,.35),inset 0 0 0 3px #fff;cursor:grab;touch-action:none;z-index:3;
+  border:2px solid #dfe8ea}
+.jtoken.drag{cursor:grabbing;transform:translate(-50%,-50%) scale(1.1)}
+.jtoken.in{box-shadow:0 0 26px rgba(232,181,63,.85)}
+.jtip{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:13px;color:#7a6d5e;
+  background:rgba(255,253,247,.92);border-radius:999px;padding:6px 14px;font-weight:700}
+
+/* 找一找 */
+.findwrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden}
+.findwrap>img{width:100%;height:100%;object-fit:cover;display:block}
+.spark{position:absolute;width:56px;height:56px;transform:translate(-50%,-50%);background:none;border:none;
+  cursor:pointer;display:grid;place-items:center}
+.spark i{width:22px;height:22px;border-radius:50%;background:#fff;display:block;
+  box-shadow:0 0 0 5px rgba(255,255,255,.75),0 0 0 8px rgba(255,196,64,.55),0 0 22px 10px rgba(255,206,90,.95);
+  animation:twinkle 1.5s infinite}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.82)}50%{opacity:1;transform:scale(1.1)}}
+.spark.got i{background:#6fbf9c;box-shadow:0 0 0 5px rgba(255,255,255,.95),0 0 14px 4px rgba(111,191,156,.8);animation:none}
+.spark.got::after{content:"✓";position:absolute;font-size:15px;font-weight:900;color:#fff}
+.ptip2{position:absolute;right:14px;top:14px;background:rgba(255,253,247,.94);border:2px solid #f0e0c6;
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:#a9762a}
+
+/* 涂色 */
+.colorwrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;height:100%;justify-content:center}
+.flower{width:min(70%,340px);max-height:60%;height:auto;touch-action:manipulation}
+.flower .pt{fill:#fbf6ea;stroke:#e2d6bf;stroke-width:2.5;cursor:pointer;transition:fill .2s}
+.flower .pt:active{opacity:.85}
+.palette{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 10px rgba(120,90,60,.2);cursor:pointer}
+.sw.on{outline:4px solid #d9a441;outline-offset:2px;transform:scale(1.08)}
+
+/* 猜灯谜 */
+.ridwrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:620px}
+.lantern{font-size:44px;animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.ridno{font-size:13px;color:var(--ink2);font-weight:700}
+.ridq{font-family:"STKaiti","KaiTi",serif;font-size:clamp(18px,2.3vw,23px);line-height:1.8;text-align:center;
+  background:#fffdf8;border:2px solid #f1e6d3;border-radius:18px;padding:14px 18px;color:#43392d}
+.ridopts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.ridopts .opt{flex:1 1 140px;justify-content:center}
+
+/* 连线 */
+.linkwrap{position:relative;display:grid;grid-template-columns:1fr 1.35fr;gap:24px;width:100%;max-width:680px;align-items:center}
+.linkline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lcol,.rcol{display:flex;flex-direction:column;gap:14px}
+.litem{background:#fff;border:3px solid var(--c,#eee3d0);border-radius:18px;padding:14px 12px;font-size:16px;
+  font-weight:800;font-family:inherit;color:var(--ink);cursor:pointer}
+.litem.on{background:#fdf4e4;box-shadow:0 0 0 4px #f6e3bd}
+.litem.right{opacity:.55}
+.ritem{background:#fffdf8;border:2px solid #eee1cb;border-radius:18px;padding:13px 14px;font-size:15px;
+  font-family:"STKaiti","KaiTi",serif;text-align:left;color:#43392d;cursor:pointer;line-height:1.5}
+.ritem.right{background:#eef8f2;border-color:#7fb79c;opacity:.9}
+.ritem.wrong{border-color:#e8a79a;background:#fdf0ed}
+
+/* 拼图 */
+.puzzlewrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;height:100%;justify-content:center}
+.puzgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;
+  width:min(100%,600px);aspect-ratio:4/3;background:#efe4d0;border-radius:14px;padding:4px}
+.puzcell{background-repeat:no-repeat;border-radius:8px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.puzcell.sel{outline:4px solid #d9a441;outline-offset:-4px;transform:scale(.96)}
+
+/* 接花瓣 */
+.petalwrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#fdf3f5}
+.petalwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fallpetal{position:absolute;top:-40px;width:34px;height:26px;border-radius:60% 8% 60% 8%;
+  background:radial-gradient(circle at 35% 30%,#ffd9e3,#ef8fa8);
+  box-shadow:0 0 0 2px rgba(255,255,255,.95),0 4px 10px rgba(190,90,120,.45);cursor:pointer;
+  animation:fall linear forwards;z-index:2}
+@keyframes fall{from{top:-40px;transform:rotate(0deg)}to{top:104%;transform:rotate(320deg)}}
+.fallpetal.picked{transition:all .25s;transform:scale(0)!important;opacity:0}
+
+@media (max-width:640px){
+  .linkwrap{grid-template-columns:1fr 1.2fr;gap:8px}
+  .litem{font-size:14px;padding:11px 8px}
+  .ritem{font-size:13px;padding:10px}
+  .sw{width:38px;height:38px}
+}
+
+/* 撕扇子 */
+.tearwrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#fdf6ec}
+.tearwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.fan{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:190px;height:170px;
+  background:radial-gradient(circle at 50% 30%,#fffaf0,#f6e6c8);border:4px solid #c9a06a;
+  border-radius:50% 50% 12% 12%/72% 72% 12% 12%;cursor:pointer;z-index:2;
+  box-shadow:0 10px 22px rgba(120,80,40,.28);transition:transform .18s,filter .18s}
+.fan::before{content:"";position:absolute;left:22%;right:22%;top:16%;height:34%;border-radius:50%;
+  border:2px dashed #d9a441;opacity:.75}
+.fan::after{content:"";position:absolute;left:50%;top:2%;width:var(--crack,0);height:96%;transform:translateX(-50%);
+  background:linear-gradient(180deg,#7a6450,#3c3128);border-radius:2px;transition:width .15s linear}
+.fan .fanc{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:"STKaiti","KaiTi",serif;
+  font-size:30px;color:#a8623f;z-index:3;pointer-events:none}
+.fan.torn{filter:blur(.4px);transform:translate(-50%,-50%) rotate(6deg) scale(.9);opacity:.55}
+.frag{position:absolute;width:16px;height:12px;background:#f8ecd4;border:1px solid #d8c39a;border-radius:2px;
+  z-index:4;pointer-events:none;animation:fragOut 1.1s ease-out forwards}
+@keyframes fragOut{from{transform:translate(0,0) rotate(0);opacity:1}
+  to{transform:translate(var(--dx),150px) rotate(var(--rot));opacity:0}}
+.tearbot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,253,247,.94);
+  border:2px solid #f0e0c6;border-radius:14px;padding:8px 16px;font-size:14px;font-weight:800;color:#8a6a2e;z-index:3}
+
+/* 诗句补字 */
+.fillwrap{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:760px;
+  padding:38px 28px 32px;background:#fffdf7;border:3px solid #f0e0c6;border-radius:26px;
+  box-shadow:0 14px 34px rgba(160,130,90,.14)}
+.fillno{font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:1px}
+.poemline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+  font-family:"STKaiti","KaiTi",serif;font-size:clamp(26px,4vw,42px);color:#3a3229;font-weight:700;
+  line-height:1.5;text-align:center}
+.blank{display:inline-grid;place-items:center;min-width:56px;height:56px;border-bottom:4px solid var(--zhu);
+  color:var(--zhu);font-size:32px;font-weight:800;transition:all .3s}
+.blank.got{color:var(--qing);border-color:var(--qing);transform:translateY(-4px)}
+.fopts{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.fbtn{width:88px;height:88px;border-radius:50%;border:4px solid #f0e0c6;background:#fff;
+  font-family:"STKaiti","KaiTi",serif;font-size:34px;font-weight:800;color:#4a4034;cursor:pointer;
+  box-shadow:0 6px 16px rgba(160,130,90,.18);transition:all .16s}
+.fbtn:active{transform:scale(.94)}
+.fbtn.right{background:#eaf7f0;border-color:#6fbf9c;color:#2f7a5c}
+.fbtn.wrong{border-color:#e5a79c;animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* 拆礼物 */
+.giftwrap{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.gillgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:620px}
+.gbox{position:relative;aspect-ratio:1/1;border-radius:18px;border:4px solid #f0e0c6;
+  background:linear-gradient(165deg,#fffdf8,#fdf5e6);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  box-shadow:0 6px 16px rgba(160,130,90,.16);transition:all .2s;overflow:hidden}
+.gbox::before{content:"";position:absolute;left:0;right:0;top:42%;height:16%;background:var(--c);opacity:.55}
+.gbox::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:13%;transform:translateX(-50%);
+  background:var(--c);opacity:.45}
+.gbox .lid{font-size:26px;z-index:2;transition:transform .25s}
+.gbox .gnm{font-size:13px;font-weight:800;color:#6b6053;z-index:2;text-align:center;padding:0 6px;line-height:1.3}
+.gbox:active{transform:scale(.96)}
+.gbox.open{background:#fbfdfa;border-color:var(--c);box-shadow:0 8px 20px rgba(120,150,130,.28)}
+.gbox.open::before{top:0;height:100%;opacity:.14}
+.gbox.open::after{opacity:0}
+.gbox.open .lid{transform:scale(1.2) rotate(-8deg)}
+
+/* 卷三 · 点灯笼 */
+.lightwrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden}
+.lightwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lamp{position:absolute;width:56px;height:64px;transform:translate(-50%,-50%);background:none;border:none;
+  cursor:pointer;display:grid;place-items:center}
+.lamp i{display:block;width:34px;height:44px;border-radius:46% 46% 38% 38%;
+  background:linear-gradient(180deg,#f8ecd8,#e3cfb2);
+  box-shadow:inset 0 0 0 2px #caa878,0 3px 8px rgba(120,90,60,.18);
+  position:relative;transition:all .25s}
+.lamp i::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:6px;transform:translateX(-50%);
+  background:#b9a385;border-radius:2px}
+.lamp.on i{background:radial-gradient(circle at 50% 34%,#ffe6a8,#e04a34);
+  box-shadow:0 0 0 3px rgba(255,230,170,.8),0 0 22px 9px rgba(255,170,90,.62);animation:lampPop .4s}
+@keyframes lampPop{0%{transform:scale(.72)}62%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+/* 卷三 · 点开花 */
+.bloomwrap{position:relative;width:100%;max-width:840px;aspect-ratio:16/9;overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.9) 0 3px,transparent 4px),
+    radial-gradient(circle at 78% 12%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+    radial-gradient(circle at 62% 30%,rgba(255,255,255,.85) 0 3px,transparent 4px),
+    radial-gradient(circle at 30% 44%,rgba(255,255,255,.85) 0 2px,transparent 3px),
+    radial-gradient(circle at 88% 52%,rgba(255,255,255,.85) 0 3px,transparent 4px),
+    radial-gradient(circle at 46% 78%,rgba(255,255,255,.8) 0 2px,transparent 3px),
+    linear-gradient(180deg,#fffdf7,#fbf3e4);
+  border:3px solid #f0e0c6;border-radius:26px;
+  box-shadow:0 14px 34px rgba(160,130,90,.14)}
+.bloomlab{position:absolute;left:22px;top:16px;font-size:13px;font-weight:800;color:#a9895a;letter-spacing:1px}
+.branch{position:absolute;left:3%;width:90%;top:66%;height:8px;border-radius:6px;
+  background:linear-gradient(180deg,#8a6a4a,#634b34);transform:rotate(-6deg);transform-origin:left center}
+.branch::before{content:"";position:absolute;right:26%;top:-2px;width:64px;height:5px;border-radius:4px;
+  background:#7a5c42;transform:rotate(-38deg);transform-origin:left center}
+.branch::after{content:"";position:absolute;right:8%;top:-2px;width:44px;height:5px;border-radius:4px;
+  background:#7a5c42;transform:rotate(-30deg);transform-origin:left center}
+.branch.b2{left:32%;width:26%;top:61%;height:6px;transform:rotate(-24deg);opacity:.95}
+.bud{position:absolute;width:56px;height:56px;transform:translate(-50%,-50%);background:none;border:none;cursor:pointer}
+.bud i{display:block;width:22px;height:22px;margin:17px auto;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffc7bd,#e07a6d);
+  box-shadow:0 0 0 3px rgba(255,255,255,.92),0 2px 6px rgba(120,90,60,.22);transition:all .3s}
+.bud.on i{width:18px;height:18px;margin:19px auto;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#ffe3ad,#f0a83a);
+  box-shadow:-11px 0 0 1px #cf3d31,11px 0 0 1px #cf3d31,0 -11px 0 1px #d9483a,0 11px 0 1px #d9483a,
+    -8px -8px 0 0 #d9483a,8px 8px 0 0 #cf3d31;animation:budPop .35s}
+@keyframes budPop{0%{transform:scale(.4)}72%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+/* 卷三 · 斟茶 */
+.teawrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden}
+.teawrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.94)}
+.teastage{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:34px}
+.kettle{position:relative;width:104px;height:92px;border:none;background:none;cursor:pointer;
+  filter:drop-shadow(0 8px 14px rgba(80,60,45,.35))}
+.kettle .body{position:absolute;left:10px;bottom:0;width:80px;height:58px;
+  background:radial-gradient(circle at 34% 28%,#9c8674,#463c33);
+  border-radius:50% 50% 44% 44%/62% 62% 38% 38%}
+.kettle .lid{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:36px;height:12px;
+  border-radius:50% 50% 26% 26%;background:#6b5b4c}
+.kettle .handle{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);width:56px;height:36px;
+  border:6px solid #6b5b4c;border-bottom:none;border-radius:60% 60% 0 0}
+.kettle .spout{position:absolute;right:2px;bottom:24px;width:28px;height:11px;background:#463c33;
+  border-radius:6px;transform:rotate(-20deg);transform-origin:left center}
+.kettle:active{transform:scale(.96)}
+.cups{display:flex;gap:16px}
+.cup{width:54px;height:58px;border-radius:6px 6px 26px 26px;border:3px solid #d9c7a8;background:#fffdf7;
+  position:relative;overflow:hidden;box-shadow:0 6px 14px rgba(120,90,60,.18)}
+.cup i{position:absolute;left:0;right:0;bottom:0;height:0;
+  background:linear-gradient(180deg,#e8c98a,#c1934c);transition:height .4s}
+.cup.full i{height:74%}
+
+/* 卷三 · 风筝 */
+.kitewrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden}
+.kitewrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kite{position:absolute;left:50%;bottom:12%;width:56px;height:56px;background:none;border:none;cursor:pointer;
+  transform:translateX(-50%);transition:bottom .3s ease,transform .25s;
+  filter:drop-shadow(0 6px 12px rgba(90,70,50,.28))}
+.kite .ksail{position:absolute;inset:0;border-radius:6px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#ef6a52,#c8422f);border:3px solid #fffdf7}
+.kite .ksail::before,.kite .ksail::after{content:"";position:absolute;left:50%;top:50%;background:rgba(255,255,255,.72)}
+.kite .ksail::before{width:100%;height:2px;transform:translate(-50%,-50%)}
+.kite .ksail::after{height:100%;width:2px;transform:translate(-50%,-50%)}
+.kite .ktail{position:absolute;left:50%;top:46px;width:4px;height:44px;border-radius:2px;
+  background:linear-gradient(180deg,#c8422f,rgba(200,66,47,0));transform:translateX(-50%) rotate(9deg)}
+
+/* 卷三 · 剥蟹 */
+.crabwrap{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden}
+.crabwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.crabcard{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:290px;height:200px;
+  cursor:pointer;transition:transform .18s;filter:drop-shadow(0 14px 20px rgba(90,40,20,.32))}
+.crabsvg,.cracklayer{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cracklayer{pointer-events:none}
+.cracklayer line{stroke:#4a1c10;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:26;animation:ck .3s ease-out}
+@keyframes ck{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+.crabcard .yolk{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) scale(.3);opacity:0;
+  background:#f7b53a;color:#7a4a10;font-size:13px;font-weight:900;padding:6px 10px;border-radius:12px;
+  border:2px solid #ffd98a;transition:all .3s;white-space:nowrap;z-index:3}
+.crabcard.done .yolk{transform:translate(-50%,-50%) scale(1);opacity:1}
+
+/* 卷三 · 诗句排队 */
+.ordwrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:780px;
+  padding:34px 26px 30px;background:#fffdf7;border:3px solid #f0e0c6;border-radius:26px;
+  box-shadow:0 14px 34px rgba(160,130,90,.14)}
+.ordhead{font-size:14px;font-weight:800;color:#8a6a2e;letter-spacing:.5px}
+.ordcards{display:flex;flex-direction:column;gap:12px;width:100%}
+.ocard{position:relative;display:flex;align-items:center;justify-content:center;
+  padding:18px 16px 18px 56px;border:3px solid #ecdfc8;background:#fff;border-radius:18px;cursor:pointer;
+  font-family:"STKaiti","KaiTi",serif;font-size:clamp(19px,2.6vw,26px);font-weight:700;color:#3a3229;
+  transition:all .2s}
+.ocard:active{transform:scale(.98)}
+.ocard .num{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:30px;height:30px;
+  border-radius:50%;background:var(--qing);color:#fff;font-family:inherit;font-size:16px;font-weight:800;
+  display:grid;place-items:center}
+.ocard.done{border-color:#bfe0cf;background:#f4fbf7;color:#2f7a5c}
+.ocard.wrong{border-color:#e5a79c;animation:shake .35s}
+
+@media (max-width:640px){
+  .gillgrid{grid-template-columns:repeat(2,1fr)}
+  .fbtn{width:74px;height:74px;font-size:28px}
+  .fan{width:150px;height:136px}
+  .crabcard{width:230px;height:158px}
+  .kettle{width:78px;height:78px;font-size:38px}
+  .cup{width:44px;height:52px}
+}
+</style>
+</body>
+</html>
